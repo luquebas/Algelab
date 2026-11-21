@@ -87,8 +87,7 @@ def test_is_echelon_e_is_rref_aula03(rows: list[list[int]], echelon: bool, reduc
 
 
 def test_rref_aula03_exemplo5_observacao() -> None:
-    # A nota da aula traz -19 na posição (1, 4), mas a própria aula dá x = 19 + 6z
-    # (conferido com SymPy): o correto é x - 6z = 19.
+    # x - 6z = 19, de acordo com x = 19 + 6z do Exemplo 5 (conferido com SymPy).
     m = Matrix.from_rows([[2, 1, -2, 10], [3, 2, 2, 1]], aug=1)
     result = rref(m)
     assert result.matrix == Matrix.from_rows([[1, 0, -6, 19], [0, 1, 10, -28]], aug=1)
