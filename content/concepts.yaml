@@ -1,0 +1,295 @@
+# Grafo de conceitos de Álgebra Linear — fonte única da verdade.
+# Sincronizado com o banco pelo comando de seed (tabelas concepts e concept_edges).
+#
+# Derivado só do vault (Aulas_ALGELIN/01–15):
+#   - slug      = uma tag da nota onde o conceito é ensinado, ou o `algoritmo` dela;
+#   - algoritmo = valor do campo `algoritmo` do frontmatter da nota (opcional);
+#   - ordem     = ordem das aulas e, dentro da aula, ordem em que o conceito aparece;
+#   - peso 1.0  = indispensável (vem do `pre_requisitos` da nota ou é usado direto
+#                 na definição/algoritmo); 0.5 = usado em exemplos, provas ou como ferramenta.
+#
+# Campos:
+#   slug      identificador estável (usado em exercícios, tentativas e tags do vault)
+#   titulo    nome exibido
+#   bloco     1 sistemas · 2 matrizes · 4 espaços vetoriais · 5 transformações lineares
+#             (o vault não tem bloco 3)
+#   ordem     posição na sequência do curso
+#   nota      nota do vault que explica o conceito
+#   algoritmo (opcional) algoritmo da nota, usado em POST /lab/{algoritmo}
+#   prereqs   lista de {slug, peso}
+#
+# Regras validadas no seed: sem ciclos; todo pré-requisito existe;
+# a ordem de um pré-requisito é menor que a do conceito que depende dele.
+
+concepts:
+  # ---------- Bloco 1 — Sistemas lineares ----------
+  - slug: equacao-linear
+    titulo: Equação linear, solução e equação degenerada
+    bloco: 1
+    ordem: 1
+    nota: "Aulas_ALGELIN/01 - Sistemas de Equações Lineares 1"
+    prereqs: []
+
+  - slug: sistemas-lineares
+    titulo: Sistema de equações lineares e solução
+    bloco: 1
+    ordem: 2
+    nota: "Aulas_ALGELIN/01 - Sistemas de Equações Lineares 1"
+    prereqs:
+      - { slug: equacao-linear, peso: 1.0 }
+
+  - slug: operacoes-elementares
+    titulo: Operações elementares e sistemas equivalentes
+    bloco: 1
+    ordem: 3
+    nota: "Aulas_ALGELIN/02 - Sistemas de Equações Lineares 2"
+    prereqs:
+      - { slug: sistemas-lineares, peso: 1.0 }
+
+  - slug: escalonamento
+    titulo: Sistemas escalonados, variáveis principais e livres, algoritmo de redução
+    bloco: 1
+    ordem: 4
+    nota: "Aulas_ALGELIN/02 - Sistemas de Equações Lineares 2"
+    algoritmo: escalonamento
+    prereqs:
+      - { slug: operacoes-elementares, peso: 1.0 }
+
+  - slug: matrizes
+    titulo: Matrizes, matriz dos coeficientes e matriz aumentada
+    bloco: 1
+    ordem: 5
+    nota: "Aulas_ALGELIN/03 - Sistemas de Equações Lineares 3"
+    prereqs:
+      - { slug: sistemas-lineares, peso: 0.5 }
+
+  - slug: gauss
+    titulo: Forma escalonada por linhas e eliminação de Gauss
+    bloco: 1
+    ordem: 6
+    nota: "Aulas_ALGELIN/03 - Sistemas de Equações Lineares 3"
+    prereqs:
+      - { slug: escalonamento, peso: 1.0 }
+      - { slug: matrizes, peso: 1.0 }
+
+  # Sem tag no vault; vem da seção "Forma paramétrica da solução" da aula 3.
+  - slug: solucao-parametrica
+    titulo: Retrossubstituição e forma paramétrica da solução
+    bloco: 1
+    ordem: 7
+    nota: "Aulas_ALGELIN/03 - Sistemas de Equações Lineares 3"
+    prereqs:
+      - { slug: escalonamento, peso: 1.0 }
+      - { slug: gauss, peso: 0.5 }
+
+  - slug: rref
+    titulo: Forma escalonada reduzida (Gauss-Jordan)
+    bloco: 1
+    ordem: 8
+    nota: "Aulas_ALGELIN/03 - Sistemas de Equações Lineares 3"
+    algoritmo: rref
+    prereqs:
+      - { slug: gauss, peso: 1.0 }
+
+  - slug: posto
+    titulo: Posto de uma matriz
+    bloco: 1
+    ordem: 9
+    nota: "Aulas_ALGELIN/04 - Sistemas de Equações Lineares 4"
+    algoritmo: posto
+    prereqs:
+      - { slug: gauss, peso: 1.0 }
+
+  - slug: teorema-do-posto
+    titulo: Teorema do Posto e classificação (SPD, SPI, SI)
+    bloco: 1
+    ordem: 10
+    nota: "Aulas_ALGELIN/04 - Sistemas de Equações Lineares 4"
+    prereqs:
+      - { slug: posto, peso: 1.0 }
+      - { slug: solucao-parametrica, peso: 0.5 }
+
+  - slug: sistemas-homogeneos
+    titulo: Sistemas homogêneos
+    bloco: 1
+    ordem: 11
+    nota: "Aulas_ALGELIN/04 - Sistemas de Equações Lineares 4"
+    prereqs:
+      - { slug: teorema-do-posto, peso: 1.0 }
+
+  - slug: aplicacoes
+    titulo: Aplicações (análise de redes, interpolação polinomial)
+    bloco: 1
+    ordem: 12
+    nota: "Aulas_ALGELIN/05 - Sistemas de Equações Lineares 5"
+    prereqs:
+      - { slug: teorema-do-posto, peso: 1.0 }
+      - { slug: solucao-parametrica, peso: 1.0 }
+      - { slug: rref, peso: 0.5 }
+
+  # ---------- Bloco 2 — Matrizes ----------
+  - slug: multiplicacao
+    titulo: Multiplicação de matrizes, identidade e potências
+    bloco: 2
+    ordem: 13
+    nota: "Aulas_ALGELIN/06 - Multiplicação de Matrizes"
+    prereqs:
+      - { slug: matrizes, peso: 1.0 }
+
+  - slug: matriz-inversa
+    titulo: Matriz inversa e algoritmo de inversão
+    bloco: 2
+    ordem: 14
+    nota: "Aulas_ALGELIN/06 - Multiplicação de Matrizes"
+    algoritmo: inversa-gauss-jordan
+    prereqs:
+      - { slug: multiplicacao, peso: 1.0 }
+      - { slug: rref, peso: 1.0 }
+
+  - slug: transposta
+    titulo: Transposta, matriz simétrica e antissimétrica
+    bloco: 2
+    ordem: 15
+    nota: "Aulas_ALGELIN/07 - Matriz Transposta e Simétrica"
+    prereqs:
+      - { slug: multiplicacao, peso: 1.0 }
+
+  # ---------- Bloco 4 — Espaços vetoriais ----------
+  - slug: espacos-vetoriais
+    titulo: Espaço vetorial (axiomas e exemplos)
+    bloco: 4
+    ordem: 16
+    nota: "Aulas_ALGELIN/08 - Espaços Vetoriais"
+    prereqs:
+      - { slug: matrizes, peso: 0.5 }
+
+  - slug: subespacos
+    titulo: Subespaço vetorial
+    bloco: 4
+    ordem: 17
+    nota: "Aulas_ALGELIN/09 - Subespaços Vetoriais"
+    prereqs:
+      - { slug: espacos-vetoriais, peso: 1.0 }
+
+  - slug: combinacao-linear
+    titulo: Combinação linear
+    bloco: 4
+    ordem: 18
+    nota: "Aulas_ALGELIN/10 - Combinações Lineares"
+    algoritmo: combinacao-linear
+    prereqs:
+      - { slug: espacos-vetoriais, peso: 1.0 }
+      - { slug: teorema-do-posto, peso: 1.0 }
+
+  - slug: conjunto-gerado
+    titulo: Conjunto gerado ger(S) e o menor subespaço que contém S
+    bloco: 4
+    ordem: 19
+    nota: "Aulas_ALGELIN/10 - Combinações Lineares"
+    prereqs:
+      - { slug: combinacao-linear, peso: 1.0 }
+      - { slug: subespacos, peso: 1.0 }
+
+  - slug: dependencia-linear
+    titulo: Dependência e independência linear
+    bloco: 4
+    ordem: 20
+    nota: "Aulas_ALGELIN/11 - Dependência Linear"
+    algoritmo: teste-li
+    prereqs:
+      - { slug: combinacao-linear, peso: 1.0 }
+      - { slug: sistemas-homogeneos, peso: 1.0 }
+
+  - slug: conjunto-gerador
+    titulo: Conjunto gerador de um espaço vetorial
+    bloco: 4
+    ordem: 21
+    nota: "Aulas_ALGELIN/12 - Conjuntos Geradores"
+    prereqs:
+      - { slug: conjunto-gerado, peso: 1.0 }
+      - { slug: dependencia-linear, peso: 0.5 }
+
+  - slug: base-e-dimensao
+    titulo: Base e dimensão
+    bloco: 4
+    ordem: 22
+    nota: "Aulas_ALGELIN/13 - Base e Dimensão"
+    algoritmo: base-e-dimensao
+    prereqs:
+      - { slug: dependencia-linear, peso: 1.0 }
+      - { slug: conjunto-gerador, peso: 1.0 }
+
+  - slug: soma-de-subespacos
+    titulo: Interseção, união e soma de subespaços
+    bloco: 4
+    ordem: 23
+    nota: "Aulas_ALGELIN/14 - Novos Subespaços"
+    prereqs:
+      - { slug: subespacos, peso: 1.0 }
+
+  - slug: soma-direta
+    titulo: Dimensão da soma e soma direta
+    bloco: 4
+    ordem: 24
+    nota: "Aulas_ALGELIN/14 - Novos Subespaços"
+    prereqs:
+      - { slug: soma-de-subespacos, peso: 1.0 }
+      - { slug: base-e-dimensao, peso: 1.0 }
+
+  # ---------- Bloco 5 — Transformações lineares ----------
+  - slug: transformacoes-lineares
+    titulo: Transformação linear
+    bloco: 5
+    ordem: 25
+    nota: "Aulas_ALGELIN/15 - Transformações Lineares"
+    prereqs:
+      - { slug: espacos-vetoriais, peso: 1.0 }
+
+  - slug: nucleo-e-imagem
+    titulo: Núcleo e imagem
+    bloco: 5
+    ordem: 26
+    nota: "Aulas_ALGELIN/15 - Transformações Lineares"
+    algoritmo: nucleo-e-imagem
+    prereqs:
+      - { slug: transformacoes-lineares, peso: 1.0 }
+      - { slug: subespacos, peso: 1.0 }
+      - { slug: base-e-dimensao, peso: 1.0 }
+      - { slug: conjunto-gerado, peso: 0.5 }
+      - { slug: sistemas-homogeneos, peso: 0.5 }
+
+  - slug: injetora
+    titulo: Transformação linear injetora (Ker T = {0})
+    bloco: 5
+    ordem: 27
+    nota: "Aulas_ALGELIN/15 - Transformações Lineares"
+    prereqs:
+      - { slug: nucleo-e-imagem, peso: 1.0 }
+
+  - slug: sobrejetora
+    titulo: Transformação linear sobrejetora (Im T = W)
+    bloco: 5
+    ordem: 28
+    nota: "Aulas_ALGELIN/15 - Transformações Lineares"
+    prereqs:
+      - { slug: nucleo-e-imagem, peso: 1.0 }
+
+  - slug: teorema-nucleo-imagem
+    titulo: Teorema do Núcleo e da Imagem
+    bloco: 5
+    ordem: 29
+    nota: "Aulas_ALGELIN/15 - Transformações Lineares"
+    prereqs:
+      - { slug: nucleo-e-imagem, peso: 1.0 }
+      - { slug: base-e-dimensao, peso: 1.0 }
+      - { slug: posto, peso: 0.5 }
+
+  # Sem tag no vault; vem da seção "Uma transformação linear é determinada por uma base".
+  - slug: tl-determinada-por-base
+    titulo: Transformação linear determinada pelas imagens de uma base
+    bloco: 5
+    ordem: 30
+    nota: "Aulas_ALGELIN/15 - Transformações Lineares"
+    prereqs:
+      - { slug: transformacoes-lineares, peso: 1.0 }
+      - { slug: base-e-dimensao, peso: 1.0 }
