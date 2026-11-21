@@ -36,10 +36,17 @@ extend-exclude = ["docs", "*.md"]
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
 ignore = ["RUF001", "RUF002", "RUF003"]  # textos em pt-BR usam ×, –, ↔ de propósito
 
+[tool.ruff.lint.isort]
+known-first-party = ["algelab"]
+
 [tool.mypy]
 python_version = "3.12"
 strict = true
 exclude = ["^docs/"]
+
+[[tool.mypy.overrides]]
+module = ["sympy", "sympy.*"]  # SymPy não publica tipos; só é usado nos testes
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["packages/algelab/tests", "tests"]
