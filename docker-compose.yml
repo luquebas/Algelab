@@ -1,0 +1,35 @@
+# Desenvolvimento: `docker compose up -d db` sobe só o banco (a API roda com uvicorn no host);
+# `docker compose up -d` sobe banco + API.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: algelab
+      POSTGRES_PASSWORD: algelab
+      POSTGRES_DB: algelab
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./api/docker/initdb:/docker-entrypoint-initdb.d:ro  # cria o banco de testes
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U algelab -d algelab"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://algelab:algelab@db:5432/algelab
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
