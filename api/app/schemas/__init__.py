@@ -1,0 +1,92 @@
+"""Schemas Pydantic de entrada e saída da API."""
+
+import uuid
+from datetime import datetime
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
+
+
+class UserCreate(BaseModel):
+    email: EmailStr
+    nome: str = Field(min_length=1, max_length=120)
+    senha: str = Field(min_length=8, max_length=128)
+
+
+class UserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    email: str
+    nome: str
+    created_at: datetime
+
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+
+
+class ConceptOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    slug: str
+    titulo: str
+    bloco: int
+    ordem: int
+    nota: str
+    algoritmo: str | None
+
+
+class EdgeOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    prereq_slug: str
+    concept_slug: str
+    peso: float
+
+
+class GraphOut(BaseModel):
+    nodes: list[ConceptOut]
+    edges: list[EdgeOut]
+    order: list[str]
+
+
+class ExerciseOut(BaseModel):
+    """Nunca inclui ``resposta`` (o gabarito)."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    concept_slug: str
+    dificuldade: int
+    tipo: str
+    enunciado_md: str
+    enunciado: dict[str, Any] | None
+    origem: str
+    fonte: dict[str, Any] | None
+
+
+class LabIn(BaseModel):
+    matrix: dict[str, Any]
+
+
+class AttemptIn(BaseModel):
+    exercise_id: str = Field(min_length=1, max_length=100)
+    resposta: dict[str, Any]
+    duracao_s: int | None = Field(default=None, ge=0, le=86_400)
+    dicas_usadas: int = Field(default=0, ge=0, le=100)
+
+
+class AttemptOut(BaseModel):
+    id: int
+    exercise_id: str
+    concept_slug: str
+    correto: bool
+    nota_parcial: float | None
+    autoavaliada: bool
+    feedback: str
+    error_step: int | None
+    error_concept: str | None
+    created_at: datetime
+    recomendacao: dict[str, Any] | None = None  # fase 5
