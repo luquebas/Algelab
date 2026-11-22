@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     jwt_secret: str = Field(min_length=32)
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = Field(default=60, gt=0)
+    # Origens do site que podem chamar a API pelo navegador (JSON no .env).
+    cors_origins: list[str] = ["http://localhost:4321", "http://127.0.0.1:4321"]
 
 
 @lru_cache

@@ -17,6 +17,18 @@ async def test_health(lab_client: AsyncClient) -> None:
     assert r.json() == {"status": "ok"}
 
 
+async def test_cors_allows_site_origin_only(lab_client: AsyncClient) -> None:
+    preflight = {"Access-Control-Request-Method": "POST"}
+    ok = await lab_client.options(
+        "/lab/rref", headers={**preflight, "Origin": "http://localhost:4321"}
+    )
+    assert ok.headers.get("access-control-allow-origin") == "http://localhost:4321"
+    other = await lab_client.options(
+        "/lab/rref", headers={**preflight, "Origin": "https://malicioso.example"}
+    )
+    assert "access-control-allow-origin" not in other.headers
+
+
 def test_lab_algorithms_exist_in_graph() -> None:
     data = yaml.safe_load(CONCEPTS_YAML.read_text(encoding="utf-8"))
     algoritmos = {c["algoritmo"] for c in data["concepts"] if c.get("algoritmo")}
