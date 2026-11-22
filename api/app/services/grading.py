@@ -69,6 +69,39 @@ def _rref(m: Matrix, resposta: Mapping[str, Any]) -> GradeResult:
     return _wrong("A matriz está na forma reduzida, mas não é equivalente à original.")
 
 
+RREF_PARTS = ("rref", "posto", "nulidade")
+
+
+def _int_field(resposta: Mapping[str, Any], key: str) -> int:
+    value = resposta.get(key)
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise InputError(f"'{key}' precisa ser um inteiro")
+    return value
+
+
+def _rref_parts(m: Matrix, resposta: Mapping[str, Any], parts: list[str]) -> GradeResult:
+    """Questão com várias partes (ex.: Lista 1, 2: reduzir e calcular posto e nulidade).
+
+    Cada parte vale o mesmo; ``nota_parcial`` é a fração de partes certas.
+    """
+    r = rank(m).rank
+    checks: list[tuple[bool, str]] = []
+    if "rref" in parts:
+        result = _rref(m, resposta)
+        checks.append((result.correto, result.feedback))
+    if "posto" in parts:
+        ok = _int_field(resposta, "rank") == r
+        checks.append((ok, "Posto errado: conte as linhas não nulas da forma escalonada."))
+    if "nulidade" in parts:
+        ok = _int_field(resposta, "nullity") == m.ncoef - r
+        checks.append((ok, "Nulidade errada: é o número de colunas menos o posto."))
+    right = sum(ok for ok, _ in checks)
+    if right == len(checks):
+        return _ok()
+    wrong = " ".join(msg for ok, msg in checks if not ok)
+    return _wrong(wrong, right / len(checks))
+
+
 def _posto(m: Matrix, resposta: Mapping[str, Any]) -> GradeResult:
     value = resposta.get("rank")
     if not isinstance(value, int) or isinstance(value, bool):
@@ -177,6 +210,11 @@ def grade(enunciado: Mapping[str, Any], resposta: Mapping[str, Any]) -> GradeRes
         m = parse_matrix(enunciado.get("matrix"))
     except InputError as exc:
         raise ValueError(f"enunciado com matriz inválida: {exc}") from exc
+    parts = enunciado.get("partes")
+    if op == "rref" and parts is not None:
+        if not isinstance(parts, list) or not parts or not set(parts) <= set(RREF_PARTS):
+            raise ValueError(f"enunciado com 'partes' inválidas: {parts!r}")
+        return _rref_parts(m, resposta, parts)
     return grader(m, resposta)
 
 

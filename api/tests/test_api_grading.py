@@ -201,3 +201,57 @@ def test_self_assessment() -> None:
     assert not r.correto and r.nota_parcial == 0.0
     with pytest.raises(InputError):
         grade_self_assessment({"self_assessment": "sim"})
+
+
+# ---------- questão de várias partes (Lista 1, 2: RREF, posto e nulidade) ----------
+
+# Lista 1 (2019.1), 2(c): RREF [[1,0,2],[0,1,1],[0,0,0],[0,0,0]], posto 2, nulidade 1.
+L1_Q2C = [[0, 2, 2], [1, 1, 3], [3, -4, 2], [2, -3, 1]]
+L1_Q2C_RREF = [[1, 0, 2], [0, 1, 1], [0, 0, 0], [0, 0, 0]]
+
+
+def _partes(parts: list[str]) -> dict[str, Any]:
+    return {**enunciado("rref", L1_Q2C), "partes": parts}
+
+
+def test_rref_posto_nulidade_tudo_certo() -> None:
+    r = grade(
+        _partes(["rref", "posto", "nulidade"]),
+        {"matrix": mat(L1_Q2C_RREF), "rank": 2, "nullity": 1},
+    )
+    assert r.correto and r.nota_parcial == 1.0
+
+
+def test_rref_posto_nulidade_nota_parcial() -> None:
+    # RREF e posto certos, nulidade errada: 2 de 3 partes.
+    r = grade(
+        _partes(["rref", "posto", "nulidade"]),
+        {"matrix": mat(L1_Q2C_RREF), "rank": 2, "nullity": 2},
+    )
+    assert not r.correto
+    assert r.nota_parcial == pytest.approx(2 / 3)
+    assert "Nulidade" in r.feedback and "Posto" not in r.feedback
+
+
+def test_rref_partes_aceita_fracoes_e_decimais_equivalentes() -> None:
+    # Mesma RREF escrita com frações equivalentes ("4/2" = 2, "0.0" = 0).
+    rows = [["1", "0", "4/2"], ["0", "1", "1"], ["0", "0", "0.0"], ["0", "0", "0"]]
+    r = grade(_partes(["rref", "posto"]), {"matrix": mat(rows), "rank": 2})
+    assert r.correto
+
+
+def test_rref_partes_so_as_pedidas() -> None:
+    # Sem "nulidade" nas partes, o campo não é exigido.
+    r = grade(_partes(["rref", "posto"]), {"matrix": mat(L1_Q2C_RREF), "rank": 2})
+    assert r.correto
+
+
+def test_rref_partes_campo_faltando_e_erro_de_entrada() -> None:
+    with pytest.raises(InputError, match="rank"):
+        grade(_partes(["rref", "posto"]), {"matrix": mat(L1_Q2C_RREF)})
+
+
+@pytest.mark.parametrize("parts", [[], ["determinante"], "rref"])
+def test_rref_partes_invalidas_e_erro_de_dados(parts: Any) -> None:
+    with pytest.raises(ValueError, match="partes"):
+        grade(_partes(parts), {"matrix": mat(L1_Q2C_RREF)})
