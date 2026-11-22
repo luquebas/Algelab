@@ -1,0 +1,53 @@
+---
+import Base from "../layouts/Base.astro";
+import { getSiteData } from "../lib/site-data";
+
+const { lessons } = await getSiteData();
+const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+
+const BLOCOS: Record<number, string> = {
+  1: "Sistemas lineares",
+  2: "Matrizes",
+  4: "Espaços vetoriais",
+  5: "Transformações lineares",
+};
+const blocos = [...new Set(lessons.map((l) => l.frontmatter.bloco))].sort((a, b) => a - b);
+---
+
+<Base title="AlgeLab">
+  <section class="hero">
+    <h1>Álgebra Linear</h1>
+    <p>
+      As aulas do curso, com links entre os conceitos, e um <a href={`${base}lab/`}>laboratório</a> que mostra cada
+      operação elementar dos algoritmos.
+    </p>
+  </section>
+
+  {lessons.length === 0 && <p>Nenhuma aula publicada ainda.</p>}
+
+  {
+    blocos.map((b) => (
+      <section class="bloco">
+        <h2>
+          Bloco {b} · {BLOCOS[b] ?? ""}
+        </h2>
+        <ol class="lesson-list">
+          {lessons
+            .filter((l) => l.frontmatter.bloco === b)
+            .map((l) => (
+              <li>
+                <a href={`${base}aulas/${l.slug}/`}>
+                  <span class="lesson-num">Aula {String(l.frontmatter.aula).padStart(2, "0")}</span>
+                  <span class="lesson-title">{l.frontmatter.titulo}</span>
+                </a>
+                {l.draft && <span class="badge-draft">rascunho</span>}
+                {l.concepts.length > 0 && (
+                  <p class="lesson-concepts">{l.concepts.map((c) => c.titulo).join(" · ")}</p>
+                )}
+              </li>
+            ))}
+        </ol>
+      </section>
+    ))
+  }
+</Base>

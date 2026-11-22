@@ -1,0 +1,41 @@
+---
+import "katex/dist/katex.min.css";
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = "Estudos de Álgebra Linear: aulas, laboratório passo a passo e exercícios." } =
+  Astro.props;
+const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const path = Astro.url.pathname;
+const nav = [
+  { href: base, label: "Aulas", active: path === base || path.startsWith(`${base}aulas`) },
+  { href: `${base}lab/`, label: "Laboratório", active: path.startsWith(`${base}lab`) },
+  { href: `${base}busca/`, label: "Busca", active: path.startsWith(`${base}busca`) },
+];
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title === "AlgeLab" ? title : `${title} · AlgeLab`}</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href={base}>AlgeLab</a>
+      <nav aria-label="Principal">
+        {nav.map((n) => <a href={n.href} aria-current={n.active ? "page" : undefined}>{n.label}</a>)}
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-footer">Álgebra Linear · UFABC (MCTB001)</footer>
+  </body>
+</html>

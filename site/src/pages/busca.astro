@@ -1,0 +1,34 @@
+---
+import Base from "../layouts/Base.astro";
+
+const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+---
+
+<Base title="Busca">
+  <h1>Busca</h1>
+  <div id="search" data-bundle={`${base}pagefind/`}></div>
+  <p id="search-missing" class="help" hidden>
+    O índice de busca é gerado no build (<code>npm run build</code>); no <code>npm run dev</code> ele não existe.
+  </p>
+</Base>
+
+<script>
+  const el = document.getElementById("search")!;
+  const bundle = el.dataset.bundle!;
+  try {
+    const css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = `${bundle}pagefind-ui.css`;
+    document.head.append(css);
+    await import(/* @vite-ignore */ `${bundle}pagefind-ui.js`);
+    const { PagefindUI } = window as unknown as { PagefindUI: new (o: object) => unknown };
+    new PagefindUI({
+      element: "#search",
+      bundlePath: bundle,
+      showSubResults: true,
+      translations: { placeholder: "Buscar nas aulas", zero_results: "Nada encontrado para [SEARCH_TERM]" },
+    });
+  } catch {
+    document.getElementById("search-missing")!.hidden = false;
+  }
+</script>

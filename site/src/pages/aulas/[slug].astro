@@ -1,0 +1,103 @@
+---
+import Base from "../../layouts/Base.astro";
+import { isLabAlgorithm } from "../../lib/lab/algorithms";
+import { getSiteData, type Lesson } from "../../lib/site-data";
+
+export async function getStaticPaths() {
+  const { lessons } = await getSiteData();
+  return lessons.map((lesson, i) => ({
+    params: { slug: lesson.slug },
+    props: { lesson, prev: lessons[i - 1] ?? null, next: lessons[i + 1] ?? null },
+  }));
+}
+
+interface Props {
+  lesson: Lesson;
+  prev: Lesson | null;
+  next: Lesson | null;
+}
+
+const { lesson, prev, next } = Astro.props;
+const { concepts } = await getSiteData();
+const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const fm = lesson.frontmatter;
+const titles = new Map(concepts.map((c) => [c.slug, c.titulo]));
+const algoritmo = fm.algoritmo && isLabAlgorithm(fm.algoritmo) ? fm.algoritmo : null;
+const labLink = algoritmo ? `${base}lab/?alg=${algoritmo}` : null;
+---
+
+<Base title={fm.titulo}>
+  <article class="lesson">
+    <header class="lesson-header">
+      <p class="lesson-meta">
+        Aula {String(fm.aula).padStart(2, "0")} · Bloco {fm.bloco}
+        {fm.professor && <> · {fm.professor}</>}
+      </p>
+      <h1>{fm.titulo}</h1>
+      {lesson.draft && <p class="draft-banner">Rascunho: esta aula não está publicada (só aparece em dev).</p>}
+    </header>
+
+    <div class="lesson-layout">
+      <aside class="lesson-aside">
+        {
+          lesson.concepts.length > 0 && (
+            <section>
+              <h2>Conceitos</h2>
+              <ul class="concept-list">
+                {lesson.concepts.map((c) => (
+                  <li id={`conceito-${c.slug}`}>
+                    <strong>{c.titulo}</strong>
+                    {c.prereqs.length > 0 && (
+                      <span class="prereqs">
+                        precisa de: {c.prereqs.map((p) => titles.get(p.slug) ?? p.slug).join(", ")}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+        {
+          labLink && (
+            <a class="lab-cta" href={labLink}>
+              Praticar no laboratório
+            </a>
+          )
+        }
+        {
+          lesson.toc.length > 0 && (
+            <nav aria-label="Sumário">
+              <h2>Sumário</h2>
+              <ul class="toc">
+                {lesson.toc.map((t) => (
+                  <li class={`toc-${t.depth}`}>
+                    <a href={`#${t.id}`}>{t.text}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )
+        }
+      </aside>
+
+      <div class="prose" data-pagefind-body set:html={lesson.html} />
+    </div>
+
+    <nav class="lesson-pager" aria-label="Aulas vizinhas">
+      {prev ? <a href={`${base}aulas/${prev.slug}/`}>← {prev.frontmatter.titulo}</a> : <span />}
+      {next && <a href={`${base}aulas/${next.slug}/`}>{next.frontmatter.titulo} →</a>}
+    </nav>
+  </article>
+</Base>
+
+<script>
+  // Mermaid só é carregado quando a aula tem diagrama.
+  const diagrams = document.querySelectorAll<HTMLElement>("pre.mermaid");
+  if (diagrams.length > 0) {
+    const { default: mermaid } = await import("mermaid");
+    const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    mermaid.initialize({ startOnLoad: false, theme: dark ? "dark" : "neutral" });
+    await mermaid.run({ nodes: [...diagrams] });
+  }
+</script>
