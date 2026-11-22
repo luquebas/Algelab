@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException, status
 
 from app.deps import CurrentUser, SessionDep
 from app.models import Attempt, Exercise
+from app.recommendation.mastery import refresh_mastery
 from app.schemas import AttemptIn, AttemptOut
 from app.services.grading import grade, grade_self_assessment
 
@@ -38,6 +39,9 @@ async def create_attempt(data: AttemptIn, user: CurrentUser, session: SessionDep
         autoavaliada=exercise.tipo == "aberta",
     )
     session.add(attempt)
+    await session.flush()
+    # mastery é derivado: recalculado a partir das tentativas, na mesma transação.
+    await refresh_mastery(session, user.id, exercise.concept_slug)
     await session.commit()
     await session.refresh(attempt)
     return AttemptOut(

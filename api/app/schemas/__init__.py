@@ -91,3 +91,17 @@ class AttemptOut(BaseModel):
     error_concept: str | None
     created_at: datetime
     recomendacao: dict[str, Any] | None = None  # fase 5
+
+
+class ConceptProgressOut(BaseModel):
+    """Acerto e domínio do usuário num conceito (ver docs/recomendacao.md, seção 1)."""
+
+    slug: str
+    titulo: str
+    bloco: int
+    ordem: int
+    tentativas: int
+    acertos: int
+    score: float
+    evidence: float
+    level: str  # sem_dados | fraco | em_progresso | dominado
