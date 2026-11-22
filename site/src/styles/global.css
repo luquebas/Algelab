@@ -34,6 +34,15 @@
   --c-correcao: var(--red-text);
   --c-default: var(--muted);
 
+  /* Níveis de domínio (cor semântica, separada do vermelho da marca) */
+  --lvl-dominado: #1f8a5b;
+  --lvl-dominado-bg: #e3f4ea;
+  --lvl-progresso: #a86c00;
+  --lvl-progresso-bg: #fdf1d6;
+  --lvl-fraco: #c81e28;
+  --lvl-fraco-bg: #ffe3e1;
+  --lvl-sem-dados: #a99396;
+
   /* Tipo */
   --font-display: "Bricolage Grotesque Variable", "Segoe UI", system-ui, sans-serif;
   --font: "Instrument Sans Variable", "Segoe UI", system-ui, sans-serif;
@@ -72,6 +81,13 @@
     --hero-muted: #d6b4b6;
     --hero-glow: rgb(255 77 85 / 0.35);
     --c-objetivo: #f5c35a;
+    --lvl-dominado: #4ccb8f;
+    --lvl-dominado-bg: #143225;
+    --lvl-progresso: #f5c35a;
+    --lvl-progresso-bg: #3a2c0c;
+    --lvl-fraco: #ff6b71;
+    --lvl-fraco-bg: #4a1a1f;
+    --lvl-sem-dados: #6e5558;
   }
 }
 
@@ -94,6 +110,13 @@
   --hero-muted: #d6b4b6;
   --hero-glow: rgb(255 77 85 / 0.35);
   --c-objetivo: #f5c35a;
+  --lvl-dominado: #4ccb8f;
+  --lvl-dominado-bg: #143225;
+  --lvl-progresso: #f5c35a;
+  --lvl-progresso-bg: #3a2c0c;
+  --lvl-fraco: #ff6b71;
+  --lvl-fraco-bg: #4a1a1f;
+  --lvl-sem-dados: #6e5558;
 }
 
 /* ---------- Base ---------- */
@@ -1658,5 +1681,459 @@ button:active:not(:disabled) {
   .lesson-done-btn {
     grid-column: 1 / -1;
     justify-self: start;
+  }
+}
+
+/* ---------- Conta, exercícios e progresso (fase 4) ---------- */
+
+.session-link {
+  flex-shrink: 0;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+  padding: 0.35rem 0.85rem;
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+}
+
+.session-link:hover,
+.session-link[aria-current="page"] {
+  border-color: var(--text);
+}
+
+/* Formulários (entrar, resposta) */
+.auth-card,
+.exercise {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.auth-card {
+  max-width: 26rem;
+  margin-top: 1.5rem;
+  padding: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.auth-card label,
+.exercise-fields label,
+.practice-generate > label {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+  font-weight: 650;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.auth-card input,
+.exercise-fields input,
+.exercise-fields textarea,
+.practice-generate select {
+  font: inherit;
+  font-size: var(--fs-body);
+  letter-spacing: normal;
+  text-transform: none;
+  font-weight: 400;
+  color: var(--text);
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 0;
+  padding: 0.6rem 0.75rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.exercise-fields textarea {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  resize: vertical;
+}
+
+.auth-card input:focus,
+.exercise-fields input:focus,
+.exercise-fields textarea:focus {
+  border-color: var(--text);
+  outline: none;
+}
+
+.auth-card .help,
+.exercise-fields .help {
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 400;
+}
+
+.auth-tabs {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.auth-tabs button {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+.auth-tabs button.is-active {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.auth-actions,
+.verdict-actions,
+.practice-generate-row {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.auth-card button[type="submit"],
+.exercise button[type="submit"] {
+  justify-self: start;
+}
+
+.choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.choice legend {
+  width: 100%;
+  margin-bottom: 0.4rem;
+  font-weight: 650;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.choice label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 1rem;
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--text);
+  font-size: var(--fs-body);
+}
+
+.choice label:has(input:checked) {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+
+.choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.choice label:has(input:focus-visible) {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+/* Lista de conceitos (/exercicios) */
+.concept-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 0.75rem;
+}
+
+.concept-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  height: 100%;
+  padding: 0.9rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-weight: 650;
+  transition: border-color 0.15s;
+}
+
+.concept-card:hover {
+  border-color: var(--text);
+}
+
+.pill {
+  display: inline-block;
+  flex-shrink: 0;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-family: var(--font);
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+/* Prática de um conceito */
+.practice {
+  display: grid;
+  grid-template-columns: minmax(16rem, 20rem) minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+  margin-top: 2rem;
+}
+
+@media (max-width: 52rem) {
+  .practice {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.practice-list {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.practice-list h2 {
+  font-family: var(--font);
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0.5rem 0 0;
+}
+
+.practice-list ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.practice-generate {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.practice-generate select {
+  width: auto;
+  flex: 1;
+}
+
+.practice-item {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: left;
+  border-radius: 0;
+  font-weight: 550;
+}
+
+.practice-item.is-current {
+  border-color: var(--text);
+  background: var(--surface-2);
+}
+
+.practice-main {
+  min-width: 0;
+}
+
+.exercise {
+  padding: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.exercise-statement {
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.exercise-statement .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.exercise-fields {
+  display: grid;
+  gap: 1rem;
+}
+
+/* Veredito do servidor */
+.verdict {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem;
+  border-left: 4px solid var(--lvl-sem-dados);
+  background: var(--surface-2);
+}
+
+.verdict p {
+  margin: 0;
+}
+
+.verdict-title {
+  font-family: var(--font-display);
+  font-weight: 750;
+  font-size: 1.25rem;
+}
+
+.verdict.is-right {
+  border-color: var(--lvl-dominado);
+  background: var(--lvl-dominado-bg);
+}
+
+.verdict.is-wrong {
+  border-color: var(--lvl-fraco);
+  background: var(--lvl-fraco-bg);
+}
+
+/* Painel de progresso */
+.progress {
+  display: grid;
+  gap: 2.5rem;
+  margin-top: 2rem;
+}
+
+.level-summary {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.75rem;
+}
+
+.level-chip {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.9rem 1.1rem;
+  border-left: 4px solid var(--lvl-sem-dados);
+  background: var(--surface);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.level-count {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.level-chip.level-dominado {
+  border-color: var(--lvl-dominado);
+}
+
+.level-chip.level-em_progresso {
+  border-color: var(--lvl-progresso);
+}
+
+.level-chip.level-fraco {
+  border-color: var(--lvl-fraco);
+}
+
+.progress-graph {
+  height: clamp(22rem, 60vh, 36rem);
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.progress-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-table th,
+.progress-table td {
+  text-align: left;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.progress-table thead th {
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 2px solid var(--text);
+}
+
+.progress-table .num {
+  text-align: right;
+}
+
+.progress-bloco th {
+  padding-top: 1.25rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.pill.level-dominado {
+  background: var(--lvl-dominado-bg);
+  color: var(--lvl-dominado);
+}
+
+.pill.level-em_progresso {
+  background: var(--lvl-progresso-bg);
+  color: var(--lvl-progresso);
+}
+
+.pill.level-fraco {
+  background: var(--lvl-fraco-bg);
+  color: var(--lvl-fraco);
+}
+
+/* Celular: com Exercícios e Progresso o menu não cabe numa linha; vai para baixo e rola. */
+@media (max-width: 40rem) {
+  .site-header-inner {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
+
+  .site-header nav {
+    order: 3;
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+
+  .session-link {
+    margin-left: auto;
   }
 }

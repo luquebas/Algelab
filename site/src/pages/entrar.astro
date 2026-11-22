@@ -1,0 +1,14 @@
+---
+import AuthForm from "../components/AuthForm";
+import Base from "../layouts/Base.astro";
+
+const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+---
+
+<Base title="Entrar" description="Entre para resolver exercícios e acompanhar o seu progresso.">
+  <p class="eyebrow">Sua conta</p>
+  <h1>Entrar</h1>
+  <p class="lead">Com uma conta, cada tentativa fica gravada e o painel mostra o seu domínio em cada conceito.</p>
+  <AuthForm client:only="react" base={base} />
+  <noscript>Entrar precisa de JavaScript.</noscript>
+</Base>

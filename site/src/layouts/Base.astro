@@ -21,6 +21,8 @@ const path = Astro.url.pathname;
 const nav = [
   { href: base, label: "Aulas", active: path === base || path.startsWith(`${base}aulas`) },
   { href: `${base}lab/`, label: "Laboratório", active: path.startsWith(`${base}lab`) },
+  { href: `${base}exercicios/`, label: "Exercícios", active: path.startsWith(`${base}exercicios`) },
+  { href: `${base}progresso/`, label: "Progresso", active: path.startsWith(`${base}progresso`) },
   { href: `${base}busca/`, label: "Busca", active: path.startsWith(`${base}busca`) },
 ];
 ---
@@ -49,6 +51,9 @@ const nav = [
         <nav aria-label="Principal">
           {nav.map((n) => <a href={n.href} aria-current={n.active ? "page" : undefined}>{n.label}</a>)}
         </nav>
+        <a class="session-link" href={`${base}entrar/`} data-session-link aria-current={path.startsWith(`${base}entrar`) ? "page" : undefined}
+          >Entrar</a
+        >
         <ThemeToggle />
       </div>
     </header>
@@ -63,3 +68,18 @@ const nav = [
     </footer>
   </body>
 </html>
+
+<script>
+  import { TOKEN_KEY } from "../lib/completed-lessons";
+
+  // Com sessão, o link do cabeçalho vira "Minha conta" (a página /entrar mostra quem está logado e "Sair").
+  let logged = false;
+  try {
+    logged = window.localStorage.getItem(TOKEN_KEY) !== null;
+  } catch {
+    logged = false;
+  }
+  if (logged) {
+    for (const a of document.querySelectorAll<HTMLAnchorElement>("[data-session-link]")) a.textContent = "Minha conta";
+  }
+</script>

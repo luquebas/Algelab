@@ -1,0 +1,38 @@
+---
+import Practice from "../../components/Practice";
+import Base from "../../layouts/Base.astro";
+import { noteName, type Concept } from "../../lib/concepts";
+import { getSiteData } from "../../lib/site-data";
+
+export async function getStaticPaths() {
+  const { concepts, lessons } = await getSiteData();
+  return concepts.map((concept) => ({
+    params: { conceito: concept.slug },
+    props: { concept, lesson: lessons.find((l) => l.name === noteName(concept.nota)) ?? null },
+  }));
+}
+
+interface Props {
+  concept: Concept;
+  lesson: { slug: string; frontmatter: { aula: number } } | null;
+}
+
+const { concept, lesson } = Astro.props;
+const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+---
+
+<Base title={`Exercícios · ${concept.titulo}`}>
+  <p class="eyebrow">
+    <a href={`${base}exercicios/`}>Exercícios</a> · Bloco {concept.bloco}
+  </p>
+  <h1>{concept.titulo}</h1>
+  {
+    lesson && (
+      <p class="lead">
+        Ensinado na <a href={`${base}aulas/${lesson.slug}/`}>aula {String(lesson.frontmatter.aula).padStart(2, "0")}</a>.
+      </p>
+    )
+  }
+  <Practice client:only="react" slug={concept.slug} base={base} />
+  <noscript>Os exercícios precisam de JavaScript.</noscript>
+</Base>

@@ -1,0 +1,46 @@
+---
+import Base from "../../layouts/Base.astro";
+import { getSiteData } from "../../lib/site-data";
+
+const { concepts } = await getSiteData();
+const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const BLOCOS: Record<number, string> = {
+  1: "Sistemas lineares",
+  2: "Matrizes",
+  4: "Espaços vetoriais",
+  5: "Transformações lineares",
+};
+const blocos = [...new Set(concepts.map((c) => c.bloco))].sort((a, b) => a - b);
+---
+
+<Base title="Exercícios" description="Exercícios das listas e gerados por conceito, corrigidos no servidor.">
+  <p class="eyebrow">Prática</p>
+  <h1>Exercícios</h1>
+  <p class="lead">
+    Escolha um conceito. As questões das listas vêm do curso; nos conceitos com algoritmo, dá para gerar exercícios
+    novos. A correção é feita no servidor e cada tentativa entra no seu <a href={`${base}progresso/`}>progresso</a>.
+  </p>
+  {
+    blocos.map((b) => (
+      <section class="bloco">
+        <header class="bloco-header">
+          <p class="eyebrow">Bloco {b}</p>
+          <h2>{BLOCOS[b] ?? `Bloco ${b}`}</h2>
+        </header>
+        <ol class="concept-grid">
+          {concepts
+            .filter((c) => c.bloco === b)
+            .sort((x, y) => x.ordem - y.ordem)
+            .map((c) => (
+              <li>
+                <a class="concept-card" href={`${base}exercicios/${c.slug}/`}>
+                  {c.titulo}
+                  {c.algoritmo && <span class="pill">algoritmo</span>}
+                </a>
+              </li>
+            ))}
+        </ol>
+      </section>
+    ))
+  }
+</Base>

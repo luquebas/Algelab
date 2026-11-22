@@ -1,0 +1,17 @@
+---
+import ProgressPanel from "../components/ProgressPanel";
+import Base from "../layouts/Base.astro";
+
+const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+---
+
+<Base title="Progresso" description="Acerto por conceito e o grafo de pré-requisitos colorido pelo seu domínio.">
+  <p class="eyebrow">Seu progresso</p>
+  <h1>Progresso</h1>
+  <p class="lead">
+    O domínio de cada conceito vem das suas tentativas, com as mais recentes pesando mais. Com menos de 4 tentativas
+    num conceito ainda é cedo para dizer, e ele aparece como “sem dados”.
+  </p>
+  <ProgressPanel client:only="react" base={base} />
+  <noscript>O painel precisa de JavaScript.</noscript>
+</Base>
