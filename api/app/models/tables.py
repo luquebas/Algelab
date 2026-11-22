@@ -170,3 +170,21 @@ class Recommendation(Base):
     reason: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = _now()
     aceita: Mapped[bool | None] = mapped_column(Boolean)
+
+
+class LessonCompletion(Base):
+    """Aulas que o usuário marcou como concluídas (estado atual; pode desmarcar).
+
+    ``aula`` é o número da aula (frontmatter ``aula`` das notas, prefixo ``NN -`` do campo
+    ``nota`` dos conceitos). Serve à recomendação e ao aproveitamento: "concluiu a aula 04
+    mas erra posto" é um sinal diferente de "ainda não viu a aula 04".
+    """
+
+    __tablename__ = "lesson_completions"
+    __table_args__ = (CheckConstraint("aula >= 1", name="aula_positiva"),)
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    aula: Mapped[int] = mapped_column(SmallInteger, primary_key=True)
+    created_at: Mapped[datetime] = _now()

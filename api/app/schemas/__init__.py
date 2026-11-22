@@ -105,3 +105,11 @@ class ConceptProgressOut(BaseModel):
     score: float
     evidence: float
     level: str  # sem_dados | fraco | em_progresso | dominado
+
+
+class LessonCompletionOut(BaseModel):
+    """Aula concluída e os conceitos que ela ensina (para a recomendação)."""
+
+    aula: int
+    concluida_em: datetime
+    conceitos: list[str]

@@ -5,14 +5,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.config import get_settings
-from app.routers import attempts, auth, concepts, lab, progress
+from app.routers import attempts, auth, concepts, lab, lessons, progress
 from app.services.matrices import InputError
 
 app = FastAPI(title="AlgeLab API", version="0.1.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=get_settings().cors_origins,
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
 )
 app.include_router(auth.router)
@@ -20,6 +20,7 @@ app.include_router(concepts.router)
 app.include_router(lab.router)
 app.include_router(attempts.router)
 app.include_router(progress.router)
+app.include_router(lessons.router)
 
 
 @app.exception_handler(InputError)
