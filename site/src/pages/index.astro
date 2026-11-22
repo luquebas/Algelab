@@ -48,7 +48,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
             .filter((l) => l.frontmatter.bloco === b)
             .map((l) => (
               <li>
-                <a class="lesson-card" href={`${base}aulas/${l.slug}/`}>
+                <a class="lesson-card" href={`${base}aulas/${l.slug}/`} data-aula={l.frontmatter.aula}>
                   <span class="lesson-num" aria-label={`Aula ${l.frontmatter.aula}`}>
                     {pad(l.frontmatter.aula)}
                   </span>
@@ -56,6 +56,9 @@ const pad = (n: number) => String(n).padStart(2, "0");
                     <span class="lesson-title">
                       {shortLessonTitle(l.frontmatter.titulo)}
                       {l.draft && <span class="badge-draft">rascunho</span>}
+                      <span class="badge-done" hidden>
+                        concluída
+                      </span>
                     </span>
                     {l.concepts.length > 0 && (
                       <span class="lesson-concepts">{l.concepts.map((c) => c.titulo).join(" · ")}</span>
@@ -72,3 +75,28 @@ const pad = (n: number) => String(n).padStart(2, "0");
     ))
   }
 </Base>
+
+<script>
+  import { CompletedLessons } from "../lib/completed-lessons";
+  import { DEFAULT_API_URL } from "../lib/lab/api";
+
+  // Selo "concluída" nos cards das aulas que a pessoa marcou.
+  let storage: Storage | null = null;
+  try {
+    storage = window.localStorage;
+  } catch {
+    storage = null;
+  }
+  new CompletedLessons(storage, import.meta.env.PUBLIC_API_URL || DEFAULT_API_URL)
+    .list()
+    .then((aulas) => {
+      for (const card of document.querySelectorAll<HTMLElement>(".lesson-card[data-aula]")) {
+        const done = aulas.includes(Number(card.dataset.aula));
+        card.classList.toggle("is-done", done);
+        card.querySelector<HTMLElement>(".badge-done")!.hidden = !done;
+      }
+    })
+    .catch(() => {
+      // Sem API ou sessão expirada: a home continua igual, só sem os selos.
+    });
+</script>

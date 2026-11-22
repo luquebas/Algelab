@@ -1,4 +1,5 @@
 ---
+import LessonDone from "../../components/LessonDone.astro";
 import Base from "../../layouts/Base.astro";
 import { isLabAlgorithm } from "../../lib/lab/algorithms";
 import { shortLessonTitle } from "../../lib/lesson-title";
@@ -29,6 +30,7 @@ const labLink = algoritmo ? `${base}lab/?alg=${algoritmo}` : null;
 ---
 
 <Base title={`Aula ${String(fm.aula).padStart(2, "0")} · ${titulo}`}>
+  <div class="read-progress" aria-hidden="true"></div>
   <article class="lesson">
     <header class="lesson-header">
       <p class="eyebrow">
@@ -86,6 +88,8 @@ const labLink = algoritmo ? `${base}lab/?alg=${algoritmo}` : null;
       <div class="prose" data-pagefind-body set:html={lesson.html} />
     </div>
 
+    <LessonDone aula={fm.aula} />
+
     <nav class="lesson-pager" aria-label="Aulas vizinhas">
       {
         prev ? (
@@ -108,6 +112,38 @@ const labLink = algoritmo ? `${base}lab/?alg=${algoritmo}` : null;
     </nav>
   </article>
 </Base>
+
+<script>
+  import { activeHeading } from "../../lib/scrollspy";
+
+  // Sumário acompanha a leitura: marca a seção visível com aria-current.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>(".toc a[href^='#']")];
+  const targets = links
+    .map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))))
+    .filter((el): el is HTMLElement => el !== null);
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const id = activeHeading(
+      targets.map((el) => ({ id: el.id, top: el.getBoundingClientRect().top })),
+      window.innerHeight * 0.25,
+    );
+    for (const a of links) {
+      if (decodeURIComponent(a.hash.slice(1)) === id) a.setAttribute("aria-current", "location");
+      else a.removeAttribute("aria-current");
+    }
+  };
+  if (targets.length > 0) {
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!queued) (queued = true), requestAnimationFrame(update);
+      },
+      { passive: true },
+    );
+    update();
+  }
+</script>
 
 <script>
   import { parseChoice, resolveTheme } from "../../lib/theme";

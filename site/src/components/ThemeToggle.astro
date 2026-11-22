@@ -53,6 +53,10 @@
         // Sem armazenamento (janela privada): vale só nesta página.
       }
       apply(choice);
+      // O giro do ícone só acontece na troca (ver .is-switching em global.css).
+      b.classList.remove("is-switching");
+      void b.offsetWidth;
+      b.classList.add("is-switching");
     });
   }
 </script>

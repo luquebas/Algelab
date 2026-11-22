@@ -6,6 +6,7 @@ import "katex/dist/katex.min.css";
 import "../styles/global.css";
 import Logo from "../components/Logo.astro";
 import ThemeToggle from "../components/ThemeToggle.astro";
+import { entranceInlineScript } from "../lib/entrance";
 import { THEME_KEY } from "../lib/theme";
 
 interface Props {
@@ -38,6 +39,8 @@ const nav = [
         if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
       } catch {}
     </script>
+    <!-- Entrada animada só na primeira visita (ver src/lib/entrance.ts). -->
+    <script is:inline set:html={entranceInlineScript()} />
   </head>
   <body>
     <header class="site-header">

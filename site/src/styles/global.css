@@ -1336,8 +1336,10 @@ button:disabled {
   }
 }
 
-/* Entrada da home: rótulo, título, texto e botões em sequência. */
-.hero-inner > * {
+/* Entrada da home: rótulo, título, texto e botões em sequência.
+   Só na primeira visita: ao voltar pelo histórico, por transição de página ou do bfcache,
+   o <head> marca data-entrance="off" (src/lib/entrance.ts) e tudo já aparece pronto. */
+:root:not([data-entrance="off"]) .hero-inner > * {
   animation: rise 0.6s var(--ease-out) both;
 }
 
@@ -1354,8 +1356,8 @@ button:disabled {
 }
 
 /* Matriz da home: colchetes se abrem, números caem em ordem e os pivôs são circulados. */
-.hm::before,
-.hm::after {
+:root:not([data-entrance="off"]) .hm::before,
+:root:not([data-entrance="off"]) .hm::after {
   animation: bracket-in 0.6s 0.2s var(--ease-out) both;
 }
 
@@ -1363,11 +1365,11 @@ button:disabled {
   --dir: 1;
 }
 
-.hm-cell {
+:root:not([data-entrance="off"]) .hm-cell {
   animation: flip 0.45s calc(0.3s + var(--d, 0) * 45ms) var(--ease-out) both;
 }
 
-.hm-cell.pv .n::after {
+:root:not([data-entrance="off"]) .hm-cell.pv .n::after {
   animation: ring-in 0.5s calc(1s + var(--p, 0) * 0.18s) var(--ease-out) both;
 }
 
@@ -1403,9 +1405,133 @@ button:disabled {
   transform: scaleY(1.3);
 }
 
-/* O ícone visível do tema entra girando quando a escolha muda. */
-.theme-toggle svg {
+/* O ícone do tema gira só quando a pessoa troca o tema (classe posta no clique), nunca
+   ao carregar: um giro no carregamento podia congelar invisível na transição de página. */
+.theme-toggle.is-switching svg {
   animation: spin-in 0.35s var(--ease-out);
+}
+
+/* Sumário da aula: a seção sendo lida fica marcada, com um traço vermelho que cresce. */
+.toc a {
+  position: relative;
+  display: inline-block;
+  transition:
+    color 0.2s,
+    transform 0.2s var(--ease-out);
+}
+
+.toc a::before {
+  content: "";
+  position: absolute;
+  left: -0.85rem;
+  top: 50%;
+  width: 0.45rem;
+  height: 2px;
+  background: var(--red);
+  transform: translateY(-50%) scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s var(--ease-out);
+}
+
+.toc a[aria-current="location"] {
+  color: var(--text);
+  font-weight: 600;
+  transform: translateX(0.35rem);
+}
+
+.toc a[aria-current="location"]::before {
+  transform: translateY(-50%) scaleX(1);
+}
+
+/* Barra de leitura da aula, presa ao rolar (só em navegadores com scroll-driven animations). */
+.read-progress {
+  display: none;
+}
+
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .read-progress {
+    display: block;
+    position: fixed;
+    z-index: 20;
+    top: env(safe-area-inset-top, 0px);
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--red);
+    transform-origin: left;
+    animation: grow-x linear both;
+    animation-timeline: scroll(root block);
+  }
+
+  /* Cards, títulos de bloco e callouts surgem ao entrar na tela. Sem suporte, ficam parados. */
+  .lesson-grid > li,
+  .bloco-header,
+  .prose .callout,
+  .prose .matrix-block,
+  .lesson-pager a {
+    animation: reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 55%;
+  }
+}
+
+/* Cards das aulas: o número cresce um pouco no hover. */
+.lesson-num {
+  display: inline-block;
+  transition: transform 0.25s var(--ease-out);
+}
+
+.lesson-card:hover .lesson-num {
+  transform: scale(1.08) rotate(-3deg);
+}
+
+/* Botões principais sobem de leve no hover e afundam ao clicar. */
+.btn-primary {
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    transform 0.15s var(--ease-out);
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+}
+
+.btn:active,
+button:active:not(:disabled) {
+  transform: translateY(1px) scale(0.98);
+}
+
+/* Navegação: a pílula do link troca de cor suavemente. */
+.site-header nav a {
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+/* Laboratório: botões de passo e slider respondem ao toque. */
+.lab-steps input[type="range"] {
+  transition: filter 0.2s;
+}
+
+.lab-steps input[type="range"]:hover {
+  filter: saturate(1.3);
 }
 
 /* Troca de página: fade nativo; cabeçalho fica parado. */
@@ -1432,5 +1558,105 @@ button:disabled {
 
   @view-transition {
     navigation: none;
+  }
+}
+
+/* ---------- Aula concluída ---------- */
+
+.lesson-done {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem 1.25rem;
+  margin-top: 3.5rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+
+.lesson-done-check {
+  width: 2.25rem;
+  height: 2.25rem;
+  color: var(--border);
+  transition: color 0.2s;
+}
+
+.lesson-done-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.15rem;
+}
+
+.lesson-done-note {
+  margin: 0.15rem 0 0;
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+
+.lesson-done.is-done {
+  border-color: var(--red);
+  background: color-mix(in srgb, var(--red) 6%, var(--surface));
+}
+
+.lesson-done.is-done .lesson-done-check {
+  color: var(--red);
+}
+
+.lesson-done.just-done .lesson-done-check {
+  animation: done-pop 0.45s var(--ease-out);
+}
+
+@keyframes done-pop {
+  40% {
+    transform: scale(1.25);
+  }
+}
+
+.btn-outline {
+  color: var(--text);
+  border-color: var(--border);
+  background: transparent;
+}
+
+.btn-outline:hover {
+  border-color: var(--text);
+}
+
+.badge-done {
+  display: inline-block;
+  margin-left: 0.5rem;
+  vertical-align: 0.15em;
+  font-family: var(--font);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--red);
+  color: var(--on-red);
+}
+
+/* `hidden` precisa vencer o display acima (senão todo card mostra o selo). */
+.badge-done[hidden] {
+  display: none;
+}
+
+.lesson-card.is-done {
+  border-color: color-mix(in srgb, var(--red) 45%, var(--border));
+}
+
+@media (max-width: 36rem) {
+  .lesson-done {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .lesson-done-btn {
+    grid-column: 1 / -1;
+    justify-self: start;
   }
 }

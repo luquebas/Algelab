@@ -1,0 +1,86 @@
+---
+// "Marcar como concluída" no fim da aula. Com sessão, grava na API (/me/aulas) para a
+// recomendação; sem sessão, guarda no navegador e sobe depois do login.
+interface Props {
+  aula: number;
+}
+const { aula } = Astro.props;
+---
+
+<section class="lesson-done" data-lesson-done data-aula={aula} aria-live="polite">
+  <svg class="lesson-done-check" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="2"></circle>
+    <path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+  </svg>
+  <div class="lesson-done-text">
+    <p class="lesson-done-title" data-title>Terminou esta aula?</p>
+    <p class="lesson-done-note" data-note>Marque para acompanhar o seu progresso no curso.</p>
+  </div>
+  <button type="button" class="btn btn-primary lesson-done-btn" data-toggle aria-pressed="false">
+    Marcar como concluída
+  </button>
+</section>
+
+<script>
+  import { CompletedLessons } from "../lib/completed-lessons";
+  import { DEFAULT_API_URL } from "../lib/lab/api";
+
+  const API_URL = import.meta.env.PUBLIC_API_URL || DEFAULT_API_URL;
+
+  function storage(): Storage | null {
+    try {
+      return window.localStorage;
+    } catch {
+      return null;
+    }
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-lesson-done]")) {
+    const aula = Number(root.dataset.aula);
+    const button = root.querySelector<HTMLButtonElement>("[data-toggle]")!;
+    const title = root.querySelector<HTMLElement>("[data-title]")!;
+    const note = root.querySelector<HTMLElement>("[data-note]")!;
+    const lessons = new CompletedLessons(storage(), API_URL);
+    let done = false;
+
+    const render = (aulas: number[], justChanged = false) => {
+      done = aulas.includes(aula);
+      root.classList.toggle("is-done", done);
+      if (justChanged && done) {
+        root.classList.remove("just-done");
+        void root.offsetWidth;
+        root.classList.add("just-done");
+      }
+      button.setAttribute("aria-pressed", String(done));
+      button.textContent = done ? "Desmarcar" : "Marcar como concluída";
+      button.classList.toggle("btn-primary", !done);
+      button.classList.toggle("btn-outline", done);
+      title.textContent = done ? "Aula concluída" : "Terminou esta aula?";
+      note.textContent = lessons.token
+        ? done
+          ? "Salvo no seu progresso."
+          : "Marque para acompanhar o seu progresso no curso."
+        : "Sem login, fica salvo só neste navegador; ao entrar na sua conta, vai para o seu progresso.";
+    };
+
+    const fail = (exc: unknown) => {
+      note.textContent = `Não foi possível salvar: ${(exc as Error).message}`;
+    };
+
+    lessons
+      .syncLocal()
+      .then((aulas) => render(aulas))
+      .catch(fail);
+
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      try {
+        render(await lessons.set(aula, !done), true);
+      } catch (exc) {
+        fail(exc);
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+</script>
