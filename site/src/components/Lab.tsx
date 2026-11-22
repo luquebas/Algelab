@@ -168,7 +168,9 @@ export default function Lab() {
             aria-label="Passo"
           />
 
-          <div className="step-op">
+          {/* key = passo: remonta a cada passo para as animações repetirem. */}
+          <div className="step-op" key={`op-${view.index}`}>
+            <p className="step-kicker">{view.step ? "Operação" : "Início"}</p>
             {view.step ? (
               <>
                 <Tex display>{stepToLatex(view.step)}</Tex>
@@ -184,6 +186,7 @@ export default function Lab() {
           </div>
 
           <MatrixView
+            key={`matrix-${view.index}`}
             matrix={view.matrix}
             highlightRows={view.step ? changedRows(view.step) : []}
             pivot={view.step?.pivot ?? null}

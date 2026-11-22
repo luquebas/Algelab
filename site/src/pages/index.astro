@@ -1,4 +1,5 @@
 ---
+import HeroMatrix from "../components/HeroMatrix.astro";
 import Base from "../layouts/Base.astro";
 import { getSiteData } from "../lib/site-data";
 
@@ -12,15 +13,24 @@ const BLOCOS: Record<number, string> = {
   5: "Transformações lineares",
 };
 const blocos = [...new Set(lessons.map((l) => l.frontmatter.bloco))].sort((a, b) => a - b);
+const pad = (n: number) => String(n).padStart(2, "0");
 ---
 
 <Base title="AlgeLab">
   <section class="hero">
-    <h1>Álgebra Linear</h1>
-    <p>
-      As aulas do curso, com links entre os conceitos, e um <a href={`${base}lab/`}>laboratório</a> que mostra cada
-      operação elementar dos algoritmos.
-    </p>
+    <div class="hero-inner">
+      <p class="eyebrow">UFABC · MCTB001</p>
+      <h1>Álgebra Linear,<br /><span class="hero-accent">uma operação <span class="nowrap">por vez.</span></span></h1>
+      <p class="hero-lead">
+        As aulas do curso com links entre os conceitos e um laboratório que mostra cada operação elementar: permutar,
+        multiplicar e somar linhas, com frações exatas.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href={`${base}lab/`}>Abrir o laboratório</a>
+        {lessons[0] && <a class="btn btn-ghost" href={`${base}aulas/${lessons[0].slug}/`}>Começar pela aula 01</a>}
+      </div>
+    </div>
+    <HeroMatrix />
   </section>
 
   {lessons.length === 0 && <p>Nenhuma aula publicada ainda.</p>}
@@ -28,22 +38,32 @@ const blocos = [...new Set(lessons.map((l) => l.frontmatter.bloco))].sort((a, b)
   {
     blocos.map((b) => (
       <section class="bloco">
-        <h2>
-          Bloco {b} · {BLOCOS[b] ?? ""}
-        </h2>
-        <ol class="lesson-list">
+        <header class="bloco-header">
+          <p class="eyebrow">Bloco {b}</p>
+          <h2>{BLOCOS[b] ?? `Bloco ${b}`}</h2>
+        </header>
+        <ol class="lesson-grid">
           {lessons
             .filter((l) => l.frontmatter.bloco === b)
             .map((l) => (
               <li>
-                <a href={`${base}aulas/${l.slug}/`}>
-                  <span class="lesson-num">Aula {String(l.frontmatter.aula).padStart(2, "0")}</span>
-                  <span class="lesson-title">{l.frontmatter.titulo}</span>
+                <a class="lesson-card" href={`${base}aulas/${l.slug}/`}>
+                  <span class="lesson-num" aria-label={`Aula ${l.frontmatter.aula}`}>
+                    {pad(l.frontmatter.aula)}
+                  </span>
+                  <span class="lesson-body">
+                    <span class="lesson-title">
+                      {l.frontmatter.titulo}
+                      {l.draft && <span class="badge-draft">rascunho</span>}
+                    </span>
+                    {l.concepts.length > 0 && (
+                      <span class="lesson-concepts">{l.concepts.map((c) => c.titulo).join(" · ")}</span>
+                    )}
+                  </span>
+                  <span class="lesson-arrow" aria-hidden="true">
+                    →
+                  </span>
                 </a>
-                {l.draft && <span class="badge-draft">rascunho</span>}
-                {l.concepts.length > 0 && (
-                  <p class="lesson-concepts">{l.concepts.map((c) => c.titulo).join(" · ")}</p>
-                )}
               </li>
             ))}
         </ol>

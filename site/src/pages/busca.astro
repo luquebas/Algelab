@@ -5,10 +5,12 @@ const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL :
 ---
 
 <Base title="Busca">
+  <p class="eyebrow">Todas as aulas</p>
   <h1>Busca</h1>
   <div id="search" data-bundle={`${base}pagefind/`}></div>
-  <p id="search-missing" class="help" hidden>
-    O índice de busca é gerado no build (<code>npm run build</code>); no <code>npm run dev</code> ele não existe.
+  <p id="search-missing" class="notice" hidden>
+    A busca só funciona no site gerado: rode <code>npm run build</code> e depois <code>npm run preview</code>. No
+    <code>npm run dev</code> o índice de busca não existe.
   </p>
 </Base>
 

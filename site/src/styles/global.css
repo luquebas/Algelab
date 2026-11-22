@@ -1,55 +1,102 @@
+/*
+ * Identidade do AlgeLab: tinta vinho quase preta, papel levemente rosado e o vermelho da
+ * caneta de correção como único destaque forte (botões, pivô, topo da home).
+ * Layout: blocos de cantos retos e botões em pílula; títulos grandes em Bricolage Grotesque.
+ */
+
 :root {
-  color-scheme: light dark;
-  --bg: #fbfaf7;
+  color-scheme: light;
+
+  /* Cor */
+  --bg: #fcf9f8;
   --surface: #ffffff;
-  --text: #1d1f23;
-  --muted: #5d6470;
-  --border: #e2e0da;
-  --accent: #2f5fb3;
-  --accent-soft: #e8eefa;
-  --highlight: #fff3c4;
-  --pivot: #c2410c;
-  --error: #b42318;
+  --surface-2: #f6eeed;
+  --text: #1f0b0e;
+  --muted: #6b5357;
+  --border: #ead9d8;
+  --red: #e0262f; /* preenchimentos: botões, pivô */
+  --red-text: #c81e28; /* links e texto vermelho sobre o fundo */
+  --on-red: #ffffff;
+  --blush: #ffe3e1; /* linha alterada no laboratório */
+  --yellow: #fcba29; /* rascunho e avisos */
+  --on-yellow: #1f0b0e;
+  --hero-bg: #1f0b0e;
+  --hero-fg: #fff3f2;
+  --hero-muted: #d6b4b6;
+  --hero-glow: rgb(224 38 47 / 0.45);
 
-  --c-definicao: #2f5fb3;
-  --c-teorema: #7c3aed;
-  --c-prova: #5d6470;
-  --c-exemplo: #15803d;
-  --c-objetivo: #0e7490;
-  --c-correcao: #b45309;
-  --c-warning: #b42318;
-  --c-question: #a16207;
-  --c-default: #5d6470;
+  /* Callouts */
+  --c-definicao: var(--red-text);
+  --c-teorema: var(--text);
+  --c-prova: var(--muted);
+  --c-exemplo: var(--muted);
+  --c-objetivo: #9a6300;
+  --c-correcao: var(--red-text);
+  --c-default: var(--muted);
 
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
-  --measure: 46rem;
+  /* Tipo */
+  --font-display: "Bricolage Grotesque Variable", "Segoe UI", system-ui, sans-serif;
+  --font: "Instrument Sans Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "Cascadia Code", Consolas, monospace;
+  --fs-small: 0.875rem;
+  --fs-body: 1.0625rem;
+  --fs-h3: 1.3rem;
+  --fs-h2: clamp(1.6rem, 1.3rem + 1vw, 2rem);
+  --fs-h1: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem);
+  --fs-hero: clamp(2.5rem, 1.4rem + 4.6vw, 4.75rem);
+
+  /* Espaço */
+  --measure: 44rem;
+  --page: 74rem;
+  --gutter: max(1rem, env(safe-area-inset-left, 0px));
+  --gutter-r: max(1rem, env(safe-area-inset-right, 0px));
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #15171b;
-    --surface: #1d2025;
-    --text: #e6e6e3;
-    --muted: #9aa1ac;
-    --border: #30343b;
-    --accent: #86a8f0;
-    --accent-soft: #23304a;
-    --highlight: #4a3f12;
-    --pivot: #fb923c;
-    --error: #f97066;
-
-    --c-definicao: #86a8f0;
-    --c-teorema: #b794f6;
-    --c-prova: #9aa1ac;
-    --c-exemplo: #6fcf8f;
-    --c-objetivo: #5fc4d8;
-    --c-correcao: #f0b35c;
-    --c-warning: #f97066;
-    --c-question: #e3c15a;
-    --c-default: #9aa1ac;
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #140809;
+    --surface: #1d0d0f;
+    --surface-2: #281416;
+    --text: #f6e9e8;
+    --muted: #b8999b;
+    --border: #3b2225;
+    --red: #ff4d55;
+    --red-text: #ff6b71;
+    --on-red: #1f0b0e;
+    --blush: #4a1a1f;
+    --yellow: #fcba29;
+    --on-yellow: #1f0b0e;
+    --hero-bg: #2b0e13;
+    --hero-fg: #fff3f2;
+    --hero-muted: #d6b4b6;
+    --hero-glow: rgb(255 77 85 / 0.35);
+    --c-objetivo: #f5c35a;
   }
 }
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #140809;
+  --surface: #1d0d0f;
+  --surface-2: #281416;
+  --text: #f6e9e8;
+  --muted: #b8999b;
+  --border: #3b2225;
+  --red: #ff4d55;
+  --red-text: #ff6b71;
+  --on-red: #1f0b0e;
+  --blush: #4a1a1f;
+  --yellow: #fcba29;
+  --on-yellow: #1f0b0e;
+  --hero-bg: #2b0e13;
+  --hero-fg: #fff3f2;
+  --hero-muted: #d6b4b6;
+  --hero-glow: rgb(255 77 85 / 0.35);
+  --c-objetivo: #f5c35a;
+}
+
+/* ---------- Base ---------- */
 
 *,
 *::before,
@@ -62,158 +109,625 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font);
-  line-height: 1.6;
+  font-size: var(--fs-body);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: var(--fs-h1);
+  font-weight: 750;
+  margin: 0.25rem 0 1rem;
+}
+
+h2 {
+  font-size: var(--fs-h2);
+  font-weight: 700;
+}
+
+h3 {
+  font-size: var(--fs-h3);
+  font-weight: 650;
 }
 
 a {
-  color: var(--accent);
+  color: var(--red-text);
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
 }
 
 code {
   font-family: var(--font-mono);
-  font-size: 0.9em;
-  background: var(--accent-soft);
-  padding: 0.05em 0.3em;
+  font-size: 0.86em;
+  background: var(--surface-2);
+  padding: 0.1em 0.35em;
   border-radius: 4px;
 }
 
+::selection {
+  background: var(--blush);
+  color: var(--text);
+}
+
 main {
-  max-width: 72rem;
+  max-width: var(--page);
   margin: 0 auto;
-  padding: 1.5rem 1rem 4rem;
+  padding-block: 2rem 5rem;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter-r);
 }
 
-.site-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-  padding: 0.75rem 1rem;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
-}
-
-.brand {
-  font-weight: 700;
-  font-size: 1.15rem;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.site-header nav {
-  display: flex;
-  gap: 1.25rem;
-}
-
-.site-header nav a {
+.eyebrow {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 0.78rem;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--muted);
-  text-decoration: none;
-}
-
-.site-header nav a[aria-current="page"] {
-  color: var(--text);
-  font-weight: 600;
-}
-
-.site-footer {
-  text-align: center;
-  color: var(--muted);
-  font-size: 0.875rem;
-  padding: 2rem 1rem;
-  border-top: 1px solid var(--border);
 }
 
 .help {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--fs-small);
 }
 
 .lead {
   max-width: var(--measure);
   color: var(--muted);
+  font-size: 1.125rem;
 }
 
 .nowrap {
   white-space: nowrap;
 }
 
-/* ---------- Índice ---------- */
+/* ---------- Botões ---------- */
 
-.hero p {
-  max-width: var(--measure);
-  font-size: 1.1rem;
-  color: var(--muted);
+.btn,
+button {
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 999px;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    transform 0.15s;
 }
 
-.lesson-list {
-  list-style: none;
-  padding: 0;
-  display: grid;
+.btn {
+  display: inline-flex;
+  align-items: center;
   gap: 0.5rem;
-}
-
-.lesson-list li {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 0.75rem 1rem;
-}
-
-.lesson-list a {
-  display: flex;
-  gap: 0.75rem;
-  align-items: baseline;
+  padding: 0.7rem 1.3rem;
   text-decoration: none;
+  border: 1.5px solid transparent;
+  line-height: 1.2;
+}
+
+.btn:hover {
+  text-decoration: none;
+}
+
+.btn-primary,
+button[type="submit"] {
+  background: var(--red);
+  border-color: var(--red);
+  color: var(--on-red);
+}
+
+.btn-primary:hover,
+button[type="submit"]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--red) 86%, var(--text));
+  border-color: color-mix(in srgb, var(--red) 86%, var(--text));
+}
+
+.btn-primary:active {
+  transform: translateY(1px);
+}
+
+.btn-ghost {
+  color: var(--hero-fg);
+  border-color: color-mix(in srgb, var(--hero-fg) 35%, transparent);
+}
+
+.btn-ghost:hover {
+  border-color: var(--hero-fg);
+}
+
+button {
+  color: var(--text);
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  padding: 0.5rem 1rem;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--text);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* ---------- Cabeçalho e rodapé ---------- */
+
+.site-header {
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.site-header-inner,
+.site-footer-inner {
+  max-width: var(--page);
+  margin: 0 auto;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter-r);
+  display: flex;
+  align-items: center;
+  gap: 1rem 1.5rem;
   flex-wrap: wrap;
 }
 
-.lesson-num {
+.site-header-inner {
+  padding-block: 0.85rem;
+}
+
+.site-header-inner {
+  flex-wrap: nowrap;
+}
+
+.site-header nav {
+  display: flex;
+  gap: 0.25rem;
+  margin-left: auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.theme-toggle {
+  flex-shrink: 0;
+}
+
+@media (max-width: 30rem) {
+  .site-header-inner {
+    gap: 0.5rem;
+  }
+
+  .site-header .logo-word {
+    display: none;
+  }
+
+  .site-header nav a {
+    padding: 0.35rem 0.6rem;
+  }
+}
+
+.site-header nav a {
   color: var(--muted);
+  text-decoration: none;
+  font-weight: 550;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+}
+
+.site-header nav a:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.site-header nav a[aria-current="page"] {
+  color: var(--bg);
+  background: var(--text);
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.logo-mark {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.05rem 0.4rem;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+/* Colchetes da matriz aumentada. */
+.logo-mark::before,
+.logo-mark::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0.3rem;
+  border: 2px solid currentColor;
+}
+
+.logo-mark::before {
+  left: 0;
+  border-right: none;
+}
+
+.logo-mark::after {
+  right: 0;
+  border-left: none;
+}
+
+.logo-bar {
+  width: 2px;
+  height: 1.05em;
+  background: var(--red);
+}
+
+.logo-word {
+  font-family: var(--font-display);
+  font-weight: 750;
+  font-size: 1.2rem;
+  letter-spacing: -0.02em;
+}
+
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0;
+}
+
+.theme-toggle svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  display: none;
+}
+
+.theme-toggle[data-choice="system"] .icon-system,
+.theme-toggle[data-choice="light"] .icon-light,
+.theme-toggle[data-choice="dark"] .icon-dark {
+  display: block;
+}
+
+.site-footer {
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+
+.site-footer-inner {
+  justify-content: space-between;
+  padding-block: 2rem;
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+/* ---------- Home ---------- */
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2rem 3rem;
+  padding: clamp(2rem, 1rem + 4vw, 4.5rem);
+  background: var(--hero-bg);
+  color: var(--hero-fg);
+  margin-bottom: 4rem;
+}
+
+/* Brilho vermelho desfocado num canto: o único efeito da página. */
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 34rem;
+  height: 34rem;
+  right: -10rem;
+  bottom: -18rem;
+  border-radius: 50%;
+  background: var(--hero-glow);
+  filter: blur(90px);
+}
+
+.hero .eyebrow {
+  color: var(--hero-muted);
+}
+
+.hero h1 {
+  font-size: var(--fs-hero);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  margin: 0.75rem 0 1.25rem;
+}
+
+.hero-accent {
+  color: var(--red);
+}
+
+.hero-lead {
+  max-width: 36rem;
+  margin: 0 0 2rem;
+  font-size: 1.15rem;
+  color: var(--hero-muted);
+}
+
+.hero-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+/* Matriz decorativa da home: [A | b] escalonada, com os pivôs circulados. */
+.hm {
+  --zero: color-mix(in srgb, var(--hero-fg) 28%, transparent);
+  --label: 1.8rem;
+  position: relative;
+  justify-self: start;
+  display: grid;
+  grid-template-columns: var(--label) auto;
+  row-gap: 0.35rem;
+  padding-block: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: clamp(1.1rem, 0.85rem + 0.9vw, 1.55rem);
   font-variant-numeric: tabular-nums;
-  font-size: 0.875rem;
+}
+
+/* Colchetes da matriz, depois da coluna dos rótulos L_i. */
+.hm::before,
+.hm::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0.55rem;
+  border: 2.5px solid var(--hero-fg);
+}
+
+.hm::before {
+  left: var(--label);
+  border-right: none;
+}
+
+.hm::after {
+  right: 0;
+  border-left: none;
+}
+
+.hm-row {
+  display: contents;
+}
+
+.hm-label {
+  align-self: center;
+  font-size: 0.7em;
+  color: var(--hero-muted);
+  transition: color 0.2s;
+}
+
+.hm-body {
+  display: grid;
+  grid-template-columns: repeat(3, 3.4ch) 4.4ch;
+  gap: 0 1rem;
+  padding: 0.15rem 1.1rem;
+}
+
+.hm-cell {
+  display: grid;
+  place-items: center;
+  color: var(--hero-fg);
+  transition: color 0.2s;
+}
+
+.hm-cell.aug {
+  border-left: 1.5px solid var(--hero-muted);
+  padding-left: 0.6rem;
+}
+
+.hm-cell.zero {
+  color: var(--zero);
+}
+
+/* O número leva o círculo: centrado nele, nunca na célula inteira. */
+.hm-cell .n {
+  position: relative;
+}
+
+.hm-cell.pv {
+  color: var(--red);
+  font-weight: 700;
+}
+
+.hm-cell.pv .n::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(1.75em, calc(100% + 0.7em));
+  height: 1.75em;
+  transform: translate(-50%, -50%);
+  border: 2.5px solid var(--red);
+  border-radius: 999px;
+}
+
+/* Interação leve: a entrada sob o cursor acende, e o rótulo da linha junto. */
+.hm-cell:hover {
+  color: var(--red);
+}
+
+.hm-row:has(.hm-cell:hover) .hm-label {
+  color: var(--red);
+  font-weight: 700;
+}
+
+@media (max-width: 52rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.bloco {
+  margin-top: 3.5rem;
+}
+
+.bloco-header {
+  display: grid;
+  gap: 0.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.bloco-header h2 {
+  margin: 0;
+}
+
+.lesson-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  gap: 1rem;
+}
+
+.lesson-card {
+  height: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 1.1rem;
+  align-items: start;
+  padding: 1.25rem 1.35rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  text-decoration: none;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+
+.lesson-card:hover {
+  border-color: var(--text);
+  transform: translateY(-2px);
+}
+
+.lesson-num {
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--red);
+}
+
+.lesson-body {
+  display: grid;
+  gap: 0.35rem;
 }
 
 .lesson-title {
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-weight: 650;
+  font-size: 1.15rem;
+  line-height: 1.25;
 }
 
 .lesson-concepts {
-  margin: 0.25rem 0 0;
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: var(--fs-small);
+  line-height: 1.5;
+}
+
+.lesson-arrow {
+  color: var(--muted);
+  font-size: 1.25rem;
+  transition:
+    transform 0.15s,
+    color 0.15s;
+}
+
+.lesson-card:hover .lesson-arrow {
+  color: var(--red);
+  transform: translateX(3px);
 }
 
 .badge-draft {
   display: inline-block;
   margin-left: 0.5rem;
-  font-size: 0.75rem;
-  padding: 0 0.4rem;
-  border-radius: 4px;
-  background: var(--highlight);
+  vertical-align: 0.15em;
+  font-family: var(--font);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--yellow);
+  color: var(--on-yellow);
 }
 
 /* ---------- Aula ---------- */
 
-.lesson-meta {
-  color: var(--muted);
-  margin: 0;
-  font-size: 0.9rem;
+.lesson-header {
+  margin-bottom: 2.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
 }
 
 .lesson-header h1 {
-  margin-top: 0.25rem;
+  max-width: 20em;
+  margin-bottom: 0;
 }
 
 .draft-banner {
-  background: var(--highlight);
-  padding: 0.5rem 0.75rem;
-  border-radius: 6px;
+  display: inline-block;
+  margin: 1rem 0 0;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  background: var(--yellow);
+  color: var(--on-yellow);
+  font-size: var(--fs-small);
+  font-weight: 600;
 }
 
 .lesson-layout {
   display: grid;
-  grid-template-columns: minmax(0, var(--measure)) 16rem;
+  grid-template-columns: minmax(0, var(--measure)) 17rem;
+  justify-content: space-between;
   gap: 3rem;
   align-items: start;
 }
@@ -221,18 +735,24 @@ main {
 .lesson-aside {
   order: 2;
   position: sticky;
-  top: 1rem;
-  max-height: calc(100vh - 2rem);
+  top: 1.5rem;
+  max-height: calc(100vh - 3rem);
   overflow-y: auto;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
+  display: grid;
+  gap: 1.5rem;
+  padding-left: 1.5rem;
+  border-left: 1px solid var(--border);
 }
 
 .lesson-aside h2 {
-  font-size: 0.8rem;
+  font-family: var(--font);
+  font-size: 0.75rem;
+  font-weight: 650;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.12em;
   color: var(--muted);
-  margin: 1rem 0 0.5rem;
+  margin: 0 0 0.6rem;
 }
 
 .concept-list,
@@ -240,10 +760,12 @@ main {
   list-style: none;
   padding: 0;
   margin: 0;
+  display: grid;
+  gap: 0.5rem;
 }
 
-.concept-list li {
-  margin-bottom: 0.5rem;
+.concept-list strong {
+  font-weight: 600;
 }
 
 .prereqs {
@@ -252,49 +774,89 @@ main {
   font-size: 0.8rem;
 }
 
+.toc {
+  gap: 0.3rem;
+}
+
 .toc a {
   color: var(--muted);
   text-decoration: none;
 }
 
 .toc a:hover {
-  color: var(--accent);
+  color: var(--red-text);
 }
 
 .toc-3 {
-  padding-left: 0.75rem;
+  padding-left: 0.85rem;
 }
 
 .lab-cta {
-  display: inline-block;
-  margin-top: 1rem;
-  padding: 0.4rem 0.75rem;
-  border-radius: 6px;
-  background: var(--accent);
-  color: var(--bg);
-  text-decoration: none;
-  font-weight: 600;
+  justify-self: start;
 }
 
 .lesson-pager {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
-  margin-top: 3rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--border);
+  margin-top: 4rem;
 }
 
-@media (max-width: 60rem) {
+.lesson-pager a {
+  display: grid;
+  gap: 0.2rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-weight: 650;
+  transition: border-color 0.15s;
+}
+
+.lesson-pager a:hover {
+  border-color: var(--text);
+}
+
+.pager-label {
+  font-family: var(--font);
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--red-text);
+}
+
+.pager-next {
+  grid-column: 2;
+  text-align: right;
+}
+
+@media (max-width: 62rem) {
   .lesson-layout {
     grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
+    gap: 2rem;
   }
 
   .lesson-aside {
     order: 0;
     position: static;
     max-height: none;
+    padding-left: 0;
+    border-left: none;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+@media (max-width: 36rem) {
+  .lesson-pager {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pager-next {
+    grid-column: 1;
   }
 }
 
@@ -304,10 +866,20 @@ main {
   min-width: 0;
 }
 
+.prose > :first-child {
+  margin-top: 0;
+}
+
 .prose h2 {
-  margin-top: 2.5rem;
-  padding-bottom: 0.25rem;
-  border-bottom: 1px solid var(--border);
+  margin-top: 3rem;
+}
+
+.prose h3 {
+  margin-top: 2rem;
+}
+
+.prose .katex {
+  font-size: 1.08em;
 }
 
 .prose .katex-display {
@@ -320,21 +892,36 @@ main {
   border-collapse: collapse;
   display: block;
   overflow-x: auto;
-  margin: 1rem 0;
+  margin: 1.5rem 0;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.prose th {
+  text-align: left;
+  font-weight: 650;
+  border-bottom: 2px solid var(--text);
 }
 
 .prose th,
 .prose td {
-  border: 1px solid var(--border);
-  padding: 0.35rem 0.7rem;
+  padding: 0.45rem 0.9rem;
+}
+
+.prose td {
+  border-bottom: 1px solid var(--border);
 }
 
 .prose pre:not(.mermaid) {
   overflow-x: auto;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  padding: 0.75rem;
-  border-radius: 6px;
+  background: var(--surface-2);
+  padding: 1rem 1.1rem;
+  font-size: 0.9rem;
+}
+
+.prose pre code {
+  background: none;
+  padding: 0;
 }
 
 .prose pre.mermaid {
@@ -343,19 +930,38 @@ main {
 }
 
 .prose blockquote:not(.callout) {
-  margin: 1rem 0;
-  padding-left: 1rem;
-  border-left: 3px solid var(--border);
+  margin: 1.5rem 0;
+  padding-left: 1.1rem;
+  border-left: 2px solid var(--border);
   color: var(--muted);
 }
 
+/* Callouts: enquadrados por colchetes, como uma matriz. */
 .callout {
   --c: var(--c-default);
-  margin: 1.25rem 0;
-  padding: 0.75rem 1rem;
-  border-left: 4px solid var(--c);
-  background: color-mix(in srgb, var(--c) 7%, var(--surface));
-  border-radius: 0 6px 6px 0;
+  position: relative;
+  margin: 1.75rem 0;
+  padding: 0.9rem 1.5rem;
+}
+
+.callout::before,
+.callout::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0.6rem;
+  border: 2px solid var(--c);
+}
+
+.callout::before {
+  left: 0;
+  border-right: none;
+}
+
+.callout::after {
+  right: 0;
+  border-left: none;
 }
 
 .callout > :last-child {
@@ -363,37 +969,66 @@ main {
 }
 
 .callout-title {
+  font-size: 0.75rem;
   font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--c);
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.35rem;
 }
 
 .callout-definicao { --c: var(--c-definicao); }
 .callout-teorema { --c: var(--c-teorema); }
+.callout-objetivo { --c: var(--c-objetivo); }
+.callout-correcao,
+.callout-warning,
+.callout-danger { --c: var(--c-correcao); }
+.callout-question,
+.callout-important { --c: var(--c-objetivo); }
+
+/* Prova e exemplo: sem colchetes, com fundo; a prova fecha com ∎. */
+.callout-prova,
+.callout-exemplo {
+  background: var(--surface-2);
+}
+
 .callout-prova { --c: var(--c-prova); }
 .callout-exemplo { --c: var(--c-exemplo); }
-.callout-objetivo { --c: var(--c-objetivo); }
-.callout-correcao { --c: var(--c-correcao); }
-.callout-warning,
-.callout-danger { --c: var(--c-warning); }
-.callout-question,
-.callout-important { --c: var(--c-question); }
+
+.callout-prova::before,
+.callout-prova::after,
+.callout-exemplo::before,
+.callout-exemplo::after {
+  content: none;
+}
+
+.callout-prova > :last-child::after {
+  content: " ∎";
+  color: var(--text);
+}
 
 .matrix-block {
-  margin: 1.25rem 0;
+  margin: 1.5rem 0;
   text-align: center;
+}
+
+.matrix-lab-link {
+  font-size: var(--fs-small);
+  font-weight: 600;
 }
 
 /* ---------- Laboratório ---------- */
 
 .lab {
   display: grid;
-  grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
-  gap: 2rem;
+  /* 30rem: cabe "Forma escalonada reduzida (Gauss-Jordan)" inteiro no select. */
+  grid-template-columns: minmax(18rem, 30rem) minmax(0, 1fr);
+  gap: 2.5rem;
   align-items: start;
+  margin-top: 2rem;
 }
 
-@media (max-width: 50rem) {
+@media (max-width: 52rem) {
   .lab {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -401,57 +1036,74 @@ main {
 
 .lab-input {
   display: grid;
-  gap: 0.75rem;
+  gap: 1rem;
+  padding: 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.lab-input > * {
+  min-width: 0;
 }
 
 .lab-input label {
   display: grid;
-  gap: 0.25rem;
-  font-weight: 600;
-  font-size: 0.9rem;
+  min-width: 0;
+  gap: 0.4rem;
+  font-weight: 650;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 .lab-input select,
-.lab-input textarea,
-button {
+.lab-input textarea {
   font: inherit;
+  font-size: var(--fs-body);
+  letter-spacing: normal;
+  text-transform: none;
+  font-weight: 400;
   color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 0.45rem 0.6rem;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 0;
+  padding: 0.6rem 0.75rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.lab-input select:focus,
+.lab-input textarea:focus {
+  border-color: var(--text);
+  outline: none;
 }
 
 .lab-input textarea {
   font-family: var(--font-mono);
-  font-weight: 400;
+  font-size: 0.95rem;
+  line-height: 1.6;
   resize: vertical;
 }
 
-button {
-  cursor: pointer;
+.lab-input .help {
+  margin: 0;
 }
 
-button[type="submit"] {
-  background: var(--accent);
-  color: var(--bg);
-  border-color: var(--accent);
-  font-weight: 600;
-}
-
-button:disabled {
-  opacity: 0.5;
-  cursor: default;
+.lab-input button[type="submit"] {
+  justify-self: start;
+  padding: 0.7rem 1.6rem;
 }
 
 .error {
-  color: var(--error);
+  color: var(--red-text);
+  font-weight: 600;
   margin: 0;
 }
 
 .lab-steps {
   display: grid;
-  gap: 1rem;
+  gap: 1.25rem;
   min-width: 0;
 }
 
@@ -465,25 +1117,52 @@ button:disabled {
 .step-count {
   flex: 1;
   text-align: center;
+  font-family: var(--font-display);
+  font-weight: 650;
   font-variant-numeric: tabular-nums;
   min-width: 8rem;
 }
 
+@media (max-width: 36rem) {
+  .step-count {
+    order: -1;
+    flex-basis: 100%;
+  }
+
+  .step-nav button:not([aria-label]) {
+    flex: 1;
+    white-space: nowrap;
+  }
+}
+
 .lab-steps input[type="range"] {
   width: 100%;
+  accent-color: var(--red);
 }
 
 .step-op {
-  min-height: 5rem;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 0.5rem 1rem;
+  min-height: 5.5rem;
+  padding: 0.75rem 1.25rem;
+  background: var(--hero-bg);
+  color: var(--hero-fg);
+}
+
+.step-kicker {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+.step-op .katex {
+  font-size: 1.35em;
 }
 
 .step-note {
   margin: 0.25rem 0;
-  color: var(--muted);
+  color: var(--hero-muted);
 }
 
 .matrix {
@@ -494,7 +1173,8 @@ button:disabled {
   width: max-content;
   max-width: 100%;
   overflow-x: auto;
-  padding: 0.25rem 0.5rem 0.25rem 0;
+  padding: 0.3rem 0.6rem 0.3rem 0;
+  font-size: 1.1rem;
 }
 
 /* Colchetes desenhados depois da coluna dos rótulos L_i. */
@@ -504,7 +1184,7 @@ button:disabled {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 0.4rem;
+  width: 0.45rem;
   border: 2px solid var(--text);
 }
 
@@ -521,36 +1201,236 @@ button:disabled {
 .matrix-row {
   display: grid;
   align-items: center;
-  border-radius: 4px;
   transition: background-color 0.2s;
 }
 
 .matrix-row.changed {
-  background: var(--highlight);
+  background: var(--blush);
 }
 
 .row-label {
   color: var(--muted);
-  font-size: 0.85em;
+  font-size: 0.8em;
+}
+
+.matrix-row.changed .row-label {
+  color: var(--red-text);
+  font-weight: 700;
 }
 
 .cell {
   text-align: center;
-  padding: 0.3rem 0.4rem;
+  padding: 0.35rem 0.5rem;
   font-variant-numeric: tabular-nums;
 }
 
 .cell.aug-start {
-  border-left: 1px solid var(--muted);
+  border-left: 1.5px solid var(--muted);
+}
+
+.cell {
+  position: relative;
 }
 
 .cell.pivot {
-  outline: 2px solid var(--pivot);
-  outline-offset: -2px;
-  border-radius: 4px;
+  color: var(--red-text);
+}
+
+/* Círculo centrado na célula, com tamanho próprio: redondo para um dígito,
+   pílula para números largos como −10 ou frações. */
+.cell.pivot::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(2.2em, calc(100% - 0.4rem));
+  height: 2.2em;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--red);
+  border-radius: 999px;
+  pointer-events: none;
 }
 
 .lab-result {
   border-top: 1px solid var(--border);
-  padding-top: 0.5rem;
+  padding-top: 0.75rem;
+}
+
+/* ---------- Busca (Pagefind) ---------- */
+
+.notice {
+  max-width: var(--measure);
+  margin-top: 1.5rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface-2);
+  border-left: 3px solid var(--yellow);
+}
+
+#search {
+  --pagefind-ui-primary: var(--red-text);
+  --pagefind-ui-text: var(--text);
+  --pagefind-ui-background: var(--surface);
+  --pagefind-ui-border: var(--border);
+  --pagefind-ui-tag: var(--surface-2);
+  --pagefind-ui-border-width: 1.5px;
+  --pagefind-ui-border-radius: 0;
+  --pagefind-ui-font: var(--font);
+  max-width: var(--measure);
+  margin-top: 1.5rem;
+}
+
+/* ---------- Movimento ----------
+ * Curto e com função: mostrar o que mudou (linha, pivô, número) ou orientar a entrada.
+ * Tudo some com prefers-reduced-motion.
+ */
+
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes flip {
+  from {
+    opacity: 0;
+    transform: translateY(-0.4em);
+  }
+}
+
+@keyframes op-in {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+}
+
+@keyframes ring-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.6);
+  }
+}
+
+@keyframes bracket-in {
+  from {
+    opacity: 0;
+    translate: calc(var(--dir, -1) * 0.6rem) 0;
+  }
+}
+
+@keyframes row-flash {
+  from {
+    background: color-mix(in srgb, var(--red) 35%, var(--blush));
+  }
+}
+
+@keyframes spin-in {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
+}
+
+/* Entrada da home: rótulo, título, texto e botões em sequência. */
+.hero-inner > * {
+  animation: rise 0.6s var(--ease-out) both;
+}
+
+.hero-inner > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.hero-inner > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+
+.hero-inner > :nth-child(4) {
+  animation-delay: 0.24s;
+}
+
+/* Matriz da home: colchetes se abrem, números caem em ordem e os pivôs são circulados. */
+.hm::before,
+.hm::after {
+  animation: bracket-in 0.6s 0.2s var(--ease-out) both;
+}
+
+.hm::after {
+  --dir: 1;
+}
+
+.hm-cell {
+  animation: flip 0.45s calc(0.3s + var(--d, 0) * 45ms) var(--ease-out) both;
+}
+
+.hm-cell.pv .n::after {
+  animation: ring-in 0.5s calc(1s + var(--p, 0) * 0.18s) var(--ease-out) both;
+}
+
+/* Laboratório: o mesmo vocabulário a cada passo. */
+.step-op > * {
+  animation: op-in 0.3s var(--ease-out);
+}
+
+.matrix-row.changed {
+  animation: row-flash 0.9s ease-out;
+}
+
+.cell.pivot::after {
+  animation: ring-in 0.45s var(--ease-out) both;
+}
+
+/* Logotipo: os colchetes se abrem e o traço cresce. */
+.logo-mark::before,
+.logo-mark::after,
+.logo-bar {
+  transition: transform 0.25s var(--ease-out);
+}
+
+.logo:hover .logo-mark::before {
+  transform: translateX(-3px);
+}
+
+.logo:hover .logo-mark::after {
+  transform: translateX(3px);
+}
+
+.logo:hover .logo-bar {
+  transform: scaleY(1.3);
+}
+
+/* O ícone visível do tema entra girando quando a escolha muda. */
+.theme-toggle svg {
+  animation: spin-in 0.35s var(--ease-out);
+}
+
+/* Troca de página: fade nativo; cabeçalho fica parado. */
+@view-transition {
+  navigation: auto;
+}
+
+.site-header {
+  view-transition-name: site-header;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.25s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  @view-transition {
+    navigation: none;
+  }
 }

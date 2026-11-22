@@ -29,7 +29,7 @@ const labLink = algoritmo ? `${base}lab/?alg=${algoritmo}` : null;
 <Base title={fm.titulo}>
   <article class="lesson">
     <header class="lesson-header">
-      <p class="lesson-meta">
+      <p class="eyebrow">
         Aula {String(fm.aula).padStart(2, "0")} · Bloco {fm.bloco}
         {fm.professor && <> · {fm.professor}</>}
       </p>
@@ -60,7 +60,7 @@ const labLink = algoritmo ? `${base}lab/?alg=${algoritmo}` : null;
         }
         {
           labLink && (
-            <a class="lab-cta" href={labLink}>
+            <a class="btn btn-primary lab-cta" href={labLink}>
               Praticar no laboratório
             </a>
           )
@@ -85,18 +85,37 @@ const labLink = algoritmo ? `${base}lab/?alg=${algoritmo}` : null;
     </div>
 
     <nav class="lesson-pager" aria-label="Aulas vizinhas">
-      {prev ? <a href={`${base}aulas/${prev.slug}/`}>← {prev.frontmatter.titulo}</a> : <span />}
-      {next && <a href={`${base}aulas/${next.slug}/`}>{next.frontmatter.titulo} →</a>}
+      {
+        prev ? (
+          <a class="pager-prev" href={`${base}aulas/${prev.slug}/`} rel="prev">
+            <span class="pager-label">← Anterior</span>
+            {prev.frontmatter.titulo}
+          </a>
+        ) : (
+          <span />
+        )
+      }
+      {
+        next && (
+          <a class="pager-next" href={`${base}aulas/${next.slug}/`} rel="next">
+            <span class="pager-label">Próxima →</span>
+            {next.frontmatter.titulo}
+          </a>
+        )
+      }
     </nav>
   </article>
 </Base>
 
 <script>
+  import { parseChoice, resolveTheme } from "../../lib/theme";
+
   // Mermaid só é carregado quando a aula tem diagrama.
   const diagrams = document.querySelectorAll<HTMLElement>("pre.mermaid");
   if (diagrams.length > 0) {
     const { default: mermaid } = await import("mermaid");
-    const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const choice = parseChoice(document.documentElement.dataset.theme);
+    const dark = resolveTheme(choice, window.matchMedia("(prefers-color-scheme: dark)").matches) === "dark";
     mermaid.initialize({ startOnLoad: false, theme: dark ? "dark" : "neutral" });
     await mermaid.run({ nodes: [...diagrams] });
   }

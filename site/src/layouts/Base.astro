@@ -1,6 +1,12 @@
 ---
+import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/instrument-sans";
+import "@fontsource-variable/jetbrains-mono";
 import "katex/dist/katex.min.css";
 import "../styles/global.css";
+import Logo from "../components/Logo.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
+import { THEME_KEY } from "../lib/theme";
 
 interface Props {
   title: string;
@@ -25,17 +31,32 @@ const nav = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <title>{title === "AlgeLab" ? title : `${title} · AlgeLab`}</title>
+    <script is:inline define:vars={{ key: THEME_KEY }}>
+      // Aplica o tema salvo antes da primeira pintura (evita piscar claro → escuro).
+      try {
+        const t = localStorage.getItem(key);
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+      } catch {}
+    </script>
   </head>
   <body>
     <header class="site-header">
-      <a class="brand" href={base}>AlgeLab</a>
-      <nav aria-label="Principal">
-        {nav.map((n) => <a href={n.href} aria-current={n.active ? "page" : undefined}>{n.label}</a>)}
-      </nav>
+      <div class="site-header-inner">
+        <Logo href={base} />
+        <nav aria-label="Principal">
+          {nav.map((n) => <a href={n.href} aria-current={n.active ? "page" : undefined}>{n.label}</a>)}
+        </nav>
+        <ThemeToggle />
+      </div>
     </header>
     <main>
       <slot />
     </main>
-    <footer class="site-footer">Álgebra Linear · UFABC (MCTB001)</footer>
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <Logo href={base} />
+        <p>Álgebra Linear · UFABC · MCTB001</p>
+      </div>
+    </footer>
   </body>
 </html>

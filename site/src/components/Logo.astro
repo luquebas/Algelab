@@ -1,0 +1,14 @@
+---
+// Marca do AlgeLab: a matriz aumentada [A | b] de um sistema Ax = b.
+interface Props {
+  href: string;
+}
+const { href } = Astro.props;
+---
+
+<a class="logo" href={href} aria-label="AlgeLab, início">
+  <span class="logo-mark" aria-hidden="true">
+    <span class="logo-a">A</span><span class="logo-bar"></span><span class="logo-b">b</span>
+  </span>
+  <span class="logo-word">AlgeLab</span>
+</a>
