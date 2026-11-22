@@ -36,6 +36,7 @@ class ConceptOut(BaseModel):
     ordem: int
     nota: str
     algoritmo: str | None
+    gerador: bool = False  # há gerador de exercícios para este conceito
 
 
 class EdgeOut(BaseModel):

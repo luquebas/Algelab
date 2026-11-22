@@ -25,7 +25,8 @@ from typing import Any
 
 import yaml
 
-from algelab import Matrix, rank, rref, solve
+from algelab import Matrix
+from app.services.answers import answer_key
 from app.services.latex_math import find_matrices, parse_cases
 
 _FRONTMATTER = re.compile(r"\A﻿?---\s*\n(.*?)\n---\s*\n", re.DOTALL)
@@ -168,34 +169,22 @@ def classify_item(item: ListItem) -> tuple[str, dict[str, Any], dict[str, Any]] 
     stem, text = item.stem, item.text or item.stem
     if _has(stem, "prove", "mostre", "demonstre", "discuta"):
         return None
+    enunciado: dict[str, Any] | None = None
     if _has(stem, "escada reduzida", "escalonada reduzida"):
         matrices = find_matrices(text)
         if len(matrices) == 1:
-            m = matrices[0]
-            parts = _rref_parts(stem)
-            r = rank(m).rank
-            reduced = rref(m).matrix.to_json()
-            return (
-                "rref",
-                {"op": "rref", "matrix": m.to_json(), "partes": parts},
-                {"matrix": reduced, "rank": r, "nullity": m.ncoef - r},
-            )
-    if _has(stem, "resolva"):
+            enunciado = {"op": "rref", "matrix": matrices[0].to_json(), "partes": _rref_parts(stem)}
+    elif _has(stem, "resolva"):
         system = parse_cases(text)
         if system is not None:
-            result = solve(system.matrix)
-            sol = result.solution
-            resposta: dict[str, Any] = {"kind": result.classification.kind.value}
-            if sol is not None:
-                resposta["particular"] = [str(x) for x in sol.particular]
-                resposta["directions"] = [[str(x) for x in d] for d in sol.directions]
             enunciado = {
                 "op": "solucao",
                 "matrix": system.matrix.to_json(),
                 "variables": list(system.variables),
             }
-            return "solucao", enunciado, resposta
-    return None
+    if enunciado is None:
+        return None
+    return enunciado["op"], enunciado, answer_key(enunciado)
 
 
 def _difficulty(m: Matrix) -> int:

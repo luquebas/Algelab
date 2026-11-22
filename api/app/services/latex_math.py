@@ -105,10 +105,24 @@ def _parse_term(term: str) -> tuple[str, Fraction]:
     return var, sign * coef
 
 
+# Ordem usual das incógnitas; x_1, x_2… vêm antes, pelo índice.
+_CANONICAL = ("x", "y", "z", "w", "t", "u", "v")
+
+
+def _variable_key(name: str, first_seen: int) -> tuple[int, int]:
+    m = re.fullmatch(r"x_(\d+)", name)
+    if m:
+        return (0, int(m.group(1)))
+    if name in _CANONICAL:
+        return (1, _CANONICAL.index(name))
+    return (2, first_seen)
+
+
 def parse_cases(latex: str) -> LinearSystem | None:
     """O primeiro ``\\begin{cases}`` do trecho como sistema [A | b], ou ``None``.
 
-    As incógnitas seguem a ordem em que aparecem pela primeira vez.
+    Incógnitas na ordem usual (x, y, z, w, t…; x_1, x_2… pelo índice), mesmo que a
+    primeira equação não tenha x; letras fora dessa lista seguem a ordem de aparição.
     """
     m = _CASES_RE.search(latex)
     if not m:
@@ -131,5 +145,6 @@ def parse_cases(latex: str) -> LinearSystem | None:
         return None
     if not equations:
         return None
+    order = sorted(order, key=lambda v: _variable_key(v, order.index(v)))
     rows = tuple((*(coefs.get(v, Fraction(0)) for v in order), b) for coefs, b in equations)
     return LinearSystem(tuple(order), Matrix(rows, 1))

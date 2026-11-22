@@ -105,3 +105,18 @@ def test_sistemas_nao_lineares_ou_com_parametro(latex: str) -> None:
 
 def test_sem_cases() -> None:
     assert parse_cases("x + y = 1") is None
+
+
+def test_ordem_usual_mesmo_sem_x_na_primeira_equacao() -> None:
+    s = parse_cases(r"\begin{cases} y + z = 1\\ x - y = 2\\ x_ = 0 \end{cases}")
+    assert s is None  # "x_" não é incógnita válida
+    s = parse_cases(r"\begin{cases} y + 2z = 1\\ x - y = 2 \end{cases}")
+    assert s is not None
+    assert s.variables == ("x", "y", "z")
+    assert s.matrix == Matrix.from_rows([[0, 1, 2, 1], [1, -1, 0, 2]], aug=1)
+
+
+def test_letras_fora_do_padrao_seguem_a_ordem_de_aparicao() -> None:
+    s = parse_cases(r"\begin{cases} b + a = 1\\ a - b = 0 \end{cases}")
+    assert s is not None
+    assert s.variables == ("b", "a")
