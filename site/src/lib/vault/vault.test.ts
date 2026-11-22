@@ -262,3 +262,14 @@ describe("carregamento do vault", () => {
     expect(readLessons(vault).map((l) => l.name)).toEqual(["02 - A", "10 - B"]);
   });
 });
+
+describe("KaTeX das aulas", () => {
+  // O HTML das fórmulas (rehype-katex) e o CSS (katex/dist/katex.min.css em Base.astro)
+  // precisam ser da mesma versão. Com versões diferentes, o ≠ de \neq vira "/=":
+  // o 0.16 marca a barra com .inner/.fix e o CSS do 0.19 só conhece .katex-inner/.katex-fix.
+  it(String.raw`renderiza \neq com as classes que o CSS do katex instalado conhece`, async () => {
+    const { html } = await render(String.raw`Se $b \neq 0$, então $x \ne y$.`);
+    expect(html).toContain("katex-inner");
+    expect(html).not.toMatch(/class="(inner|fix)"/);
+  });
+});

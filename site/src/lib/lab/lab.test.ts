@@ -77,7 +77,11 @@ describe("navegação pelos passos", () => {
 describe("summary", () => {
   it("por algoritmo", () => {
     expect(summary(result)).toBe("Forma escalonada reduzida obtida com 3 operações elementares.");
-    expect(summary({ ...result, algoritmo: "posto", rank: 2 })).toBe("Posto = 2 (3 operações elementares).");
+    expect(summary({ ...result, algoritmo: "posto", rank: 2 })).toBe(
+      "Posto = 2: a forma escalonada tem 2 linhas não nulas. Escalonamento feito com 3 operações elementares.",
+    );
+    // O posto não depende do número de operações: 3 operações, posto 1.
+    expect(summary({ ...result, algoritmo: "posto", rank: 1 })).toMatch(/^Posto = 1: a forma escalonada tem 1 linha não nula\./);
     expect(summary({ ...result, algoritmo: "inversa-gauss-jordan", invertible: false, steps: [result.steps[0]!] }))
       .toBe("A matriz não é invertível (1 operação elementar).");
     expect(summary({ ...result, algoritmo: "escalonamento" })).toMatch(/^Forma escalonada obtida/);

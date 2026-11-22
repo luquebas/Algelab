@@ -11,5 +11,10 @@ process.env.ALGELAB_ROOT ??= root;
 export default defineConfig({
   integrations: [react()],
   trailingSlash: "ignore",
-  vite: { envDir: root },
+  vite: {
+    envDir: root,
+    // O Mermaid é importado já pronto (dist/mermaid.esm.min.mjs). Sem isto, o `npm run dev`
+    // pré-empacota o Mermaid inteiro (~100 arquivos, 32 MB) e o servidor passa de 1,5 GB.
+    optimizeDeps: { exclude: ["mermaid"] },
+  },
 });

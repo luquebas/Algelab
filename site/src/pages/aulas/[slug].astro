@@ -1,6 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import { isLabAlgorithm } from "../../lib/lab/algorithms";
+import { shortLessonTitle } from "../../lib/lesson-title";
 import { getSiteData, type Lesson } from "../../lib/site-data";
 
 export async function getStaticPaths() {
@@ -21,19 +22,20 @@ const { lesson, prev, next } = Astro.props;
 const { concepts } = await getSiteData();
 const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 const fm = lesson.frontmatter;
+const titulo = shortLessonTitle(fm.titulo);
 const titles = new Map(concepts.map((c) => [c.slug, c.titulo]));
 const algoritmo = fm.algoritmo && isLabAlgorithm(fm.algoritmo) ? fm.algoritmo : null;
 const labLink = algoritmo ? `${base}lab/?alg=${algoritmo}` : null;
 ---
 
-<Base title={fm.titulo}>
+<Base title={`Aula ${String(fm.aula).padStart(2, "0")} · ${titulo}`}>
   <article class="lesson">
     <header class="lesson-header">
       <p class="eyebrow">
         Aula {String(fm.aula).padStart(2, "0")} · Bloco {fm.bloco}
         {fm.professor && <> · {fm.professor}</>}
       </p>
-      <h1>{fm.titulo}</h1>
+      <h1>{titulo}</h1>
       {lesson.draft && <p class="draft-banner">Rascunho: esta aula não está publicada (só aparece em dev).</p>}
     </header>
 
@@ -89,7 +91,7 @@ const labLink = algoritmo ? `${base}lab/?alg=${algoritmo}` : null;
         prev ? (
           <a class="pager-prev" href={`${base}aulas/${prev.slug}/`} rel="prev">
             <span class="pager-label">← Anterior</span>
-            {prev.frontmatter.titulo}
+            {shortLessonTitle(prev.frontmatter.titulo)}
           </a>
         ) : (
           <span />
@@ -99,7 +101,7 @@ const labLink = algoritmo ? `${base}lab/?alg=${algoritmo}` : null;
         next && (
           <a class="pager-next" href={`${base}aulas/${next.slug}/`} rel="next">
             <span class="pager-label">Próxima →</span>
-            {next.frontmatter.titulo}
+            {shortLessonTitle(next.frontmatter.titulo)}
           </a>
         )
       }
@@ -113,7 +115,8 @@ const labLink = algoritmo ? `${base}lab/?alg=${algoritmo}` : null;
   // Mermaid só é carregado quando a aula tem diagrama.
   const diagrams = document.querySelectorAll<HTMLElement>("pre.mermaid");
   if (diagrams.length > 0) {
-    const { default: mermaid } = await import("mermaid");
+    // Build pronto do Mermaid: não passa pelo pré-empacotamento do Vite (ver astro.config.mjs).
+    const { default: mermaid } = await import("mermaid/dist/mermaid.esm.min.mjs");
     const choice = parseChoice(document.documentElement.dataset.theme);
     const dark = resolveTheme(choice, window.matchMedia("(prefers-color-scheme: dark)").matches) === "dark";
     mermaid.initialize({ startOnLoad: false, theme: dark ? "dark" : "neutral" });

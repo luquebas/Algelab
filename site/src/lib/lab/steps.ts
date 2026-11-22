@@ -90,8 +90,12 @@ export function summary(result: LabResult): string {
   const n = result.steps.length;
   const ops = n === 1 ? "1 operação elementar" : `${n} operações elementares`;
   switch (result.algoritmo) {
-    case "posto":
-      return `Posto = ${result.rank} (${ops}).`;
+    case "posto": {
+      // Posto = número de linhas não nulas da forma escalonada (um pivô por linha).
+      const r = result.rank ?? 0;
+      const linhas = r === 1 ? "1 linha não nula" : `${r} linhas não nulas`;
+      return `Posto = ${r}: a forma escalonada tem ${linhas}. Escalonamento feito com ${ops}.`;
+    }
     case "inversa-gauss-jordan":
       return result.invertible ? `A matriz é invertível (${ops}).` : `A matriz não é invertível (${ops}).`;
     case "rref":

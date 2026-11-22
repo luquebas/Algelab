@@ -1,6 +1,7 @@
 ---
 import HeroMatrix from "../components/HeroMatrix.astro";
 import Base from "../layouts/Base.astro";
+import { shortLessonTitle } from "../lib/lesson-title";
 import { getSiteData } from "../lib/site-data";
 
 const { lessons } = await getSiteData();
@@ -53,7 +54,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
                   </span>
                   <span class="lesson-body">
                     <span class="lesson-title">
-                      {l.frontmatter.titulo}
+                      {shortLessonTitle(l.frontmatter.titulo)}
                       {l.draft && <span class="badge-draft">rascunho</span>}
                     </span>
                     {l.concepts.length > 0 && (
