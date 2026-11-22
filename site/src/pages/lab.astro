@@ -1,0 +1,16 @@
+---
+import Lab from "../components/Lab";
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="Laboratório" description="Gauss, Gauss-Jordan, posto e inversa com cada operação elementar.">
+  <h1>Laboratório</h1>
+  <p class="lead">
+    Digite uma matriz, escolha o algoritmo e acompanhe cada operação elementar: permuta (<span
+      class="nowrap">L<sub>i</sub> ↔ L<sub>j</sub></span>), multiplicação por escalar (<span class="nowrap"
+      >L<sub>i</sub> → βL<sub>i</sub></span>) e soma de múltiplo (<span class="nowrap"
+      >L<sub>i</sub> → L<sub>i</sub> + βL<sub>j</sub></span>). As contas são feitas na API, com frações exatas.
+  </p>
+  <Lab client:only="react" />
+  <noscript>O laboratório precisa de JavaScript.</noscript>
+</Base>
