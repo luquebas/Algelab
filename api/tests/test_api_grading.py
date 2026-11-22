@@ -255,3 +255,109 @@ def test_rref_partes_campo_faltando_e_erro_de_entrada() -> None:
 def test_rref_partes_invalidas_e_erro_de_dados(parts: Any) -> None:
     with pytest.raises(ValueError, match="partes"):
         grade(_partes(parts), {"matrix": mat(L1_Q2C_RREF)})
+
+
+# ---------- passo a passo e conceito do erro ----------
+
+A2 = [[1, 2], [3, 4]]
+
+
+def _passo(op: str, rows: list[int], factor: str | None, matriz: list[list[Any]]) -> dict[str, Any]:
+    return {"op": op, "rows": rows, "factor": factor, "matrix": mat(matriz)}
+
+
+def test_passos_certos_chegam_na_resposta() -> None:
+    passos = [_passo("add", [1, 0], "-3", [[1, 2], [0, -2]])]
+    r = grade(enunciado("escalonamento", A2), {"passos": passos})
+    assert r.correto and r.error_step is None
+
+
+def test_passos_ate_a_rref() -> None:
+    passos = [
+        _passo("add", [1, 0], "-3", [[1, 2], [0, -2]]),
+        _passo("scale", [1], "-1/2", [[1, 2], [0, 1]]),
+        _passo("add", [0, 1], "-2", [[1, 0], [0, 1]]),
+    ]
+    assert grade(enunciado("rref", A2), {"passos": passos}).correto
+
+
+def test_erro_de_conta_no_passo_e_gravado() -> None:
+    # L2 → L2 - 3L1 dá (0, -2); o aluno escreveu (0, -1): erro ao zerar abaixo do pivô.
+    passos = [_passo("add", [1, 0], "-3", [[1, 2], [0, -1]])]
+    r = grade(enunciado("escalonamento", A2), {"passos": passos})
+    assert not r.correto
+    assert (r.error_step, r.error_concept) == (1, "operacoes-elementares")
+    assert "Passo 1" in r.feedback and "linha 2" in r.feedback and "L2" in r.feedback
+
+
+def test_erro_no_segundo_passo_da_nota_pelos_anteriores() -> None:
+    passos = [
+        _passo("add", [1, 0], "-3", [[1, 2], [0, -2]]),
+        _passo("scale", [1], "-1/2", [[1, 2], [0, 2]]),  # devia ser (0, 1)
+    ]
+    r = grade(enunciado("rref", A2), {"passos": passos})
+    assert r.error_step == 2
+    assert r.nota_parcial == pytest.approx(0.25)  # metade do peso, 1 de 2 passos certos
+
+
+def test_operacao_invalida_e_erro_do_aluno() -> None:
+    passos = [_passo("scale", [0], "0", [[0, 0], [3, 4]])]
+    r = grade(enunciado("escalonamento", A2), {"passos": passos})
+    assert not r.correto and r.error_step == 1
+    assert "inválida" in r.feedback
+
+
+def test_passos_certos_mas_parou_antes() -> None:
+    # Contas certas, mas a matriz final não está escalonada: erro de escalonamento.
+    passos = [_passo("swap", [0, 1], None, [[3, 4], [1, 2]])]
+    r = grade(enunciado("escalonamento", A2), {"passos": passos})
+    assert not r.correto
+    assert (r.error_step, r.error_concept) == (None, "escalonamento")
+
+
+@pytest.mark.parametrize(
+    "passos",
+    [[], "x", [{"op": "girar", "rows": [0], "matrix": mat(A2)}], [{"op": "swap", "rows": "01"}]],
+)
+def test_passos_malformados(passos: Any) -> None:
+    with pytest.raises(InputError):
+        grade(enunciado("escalonamento", A2), {"passos": passos})
+
+
+def test_passo_com_matriz_de_outro_tamanho() -> None:
+    with pytest.raises(InputError, match="2×2"):
+        grade(
+            enunciado("escalonamento", A2),
+            {"passos": [_passo("add", [1, 0], "-3", [[1, 2, 0], [0, -2, 0]])]},
+        )
+
+
+@pytest.mark.parametrize(
+    ("op", "rows", "resposta", "concept"),
+    [
+        ("escalonamento", A2, {"matrix": mat(A2)}, "escalonamento"),
+        # [[1, 2], [2, 4]] tem posto 1; [[1, 2], [0, 1]] está escalonada mas tem posto 2.
+        (
+            "escalonamento",
+            [[1, 2], [2, 4]],
+            {"matrix": mat([[1, 2], [0, 1]])},
+            "operacoes-elementares",
+        ),
+        ("rref", A2, {"matrix": mat([[1, 2], [0, 1]])}, "rref"),
+        ("posto", A2, {"rank": 1}, "posto"),
+        ("classificacao", SPD, {"kind": "SI"}, "teorema-do-posto"),
+        ("solucao", SPD, {"kind": "SPD", "particular": ["0", "0", "0"]}, "solucao-parametrica"),
+        ("inversa", A2, {"invertible": False}, "matriz-inversa"),
+    ],
+)
+def test_conceito_do_erro(
+    op: str, rows: list[list[int]], resposta: dict[str, Any], concept: str
+) -> None:
+    aug = 1 if op in ("classificacao", "solucao") else 0
+    r = grade(enunciado(op, rows, aug), resposta)
+    assert not r.correto and r.error_concept == concept
+
+
+def test_resposta_certa_nao_tem_conceito_de_erro() -> None:
+    r = grade(enunciado("posto", A2), {"rank": 2})
+    assert r.correto and r.error_concept is None and r.error_step is None

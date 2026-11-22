@@ -7,7 +7,7 @@ from httpx import AsyncClient
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Exercise
+from app.models import Attempt, Exercise
 
 RegisterFn = Callable[..., Awaitable[dict[str, str]]]  # fixture `register` do conftest
 
@@ -97,3 +97,21 @@ async def test_tentativa_em_exercicio_gerado_ponta_a_ponta(
     errado = {"exercise_id": ex_id, "resposta": {"matrix": {"rows": rows, "aug": 0}}}
     r = await client.post("/attempts", json=errado, headers=auth)
     assert r.json()["correto"] is False
+
+
+async def test_tentativa_grava_o_conceito_do_erro(
+    client: AsyncClient, register: RegisterFn, session: AsyncSession
+) -> None:
+    auth = await register()
+    r = await client.post("/concepts/posto/exercises/gerar", params={"seed": 3}, headers=auth)
+    ex_id = r.json()["id"]
+    ex = await session.get(Exercise, ex_id)
+    assert ex is not None and ex.resposta is not None
+    errado = ex.resposta["rank"] + 1
+    r = await client.post(
+        "/attempts", json={"exercise_id": ex_id, "resposta": {"rank": errado}}, headers=auth
+    )
+    assert r.status_code == 201
+    assert (r.json()["correto"], r.json()["error_concept"]) == (False, "posto")
+    attempt = await session.scalar(select(Attempt).where(Attempt.exercise_id == ex_id))
+    assert attempt is not None and attempt.error_concept == "posto"

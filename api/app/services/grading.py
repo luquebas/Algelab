@@ -23,8 +23,21 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from algelab import Matrix, SystemKind, inverse, is_echelon, is_rref, rank, rref, solve
-from app.services.matrices import InputError, parse_matrix, parse_vector
+from algelab import (
+    Matrix,
+    Step,
+    SystemKind,
+    add,
+    inverse,
+    is_echelon,
+    is_rref,
+    rank,
+    rref,
+    scale,
+    solve,
+    swap,
+)
+from app.services.matrices import InputError, parse_matrix, parse_scalar, parse_vector
 
 
 @dataclass(frozen=True)
@@ -40,8 +53,12 @@ def _ok(feedback: str = "Correto!") -> GradeResult:
     return GradeResult(True, 1.0, feedback)
 
 
-def _wrong(feedback: str, nota: float = 0.0) -> GradeResult:
-    return GradeResult(False, nota, feedback)
+def _wrong(
+    feedback: str, nota: float = 0.0, *, concept: str | None = None, step: int | None = None
+) -> GradeResult:
+    """Resposta errada. ``concept`` é o conceito do erro (vai para ``error_concept`` e
+    alimenta a recomendação); ``step`` é o passo, quando o aluno mandou os passos."""
+    return GradeResult(False, nota, feedback, step, concept)
 
 
 def _answer_matrix(resposta: Mapping[str, Any], original: Matrix) -> Matrix:
@@ -51,12 +68,67 @@ def _answer_matrix(resposta: Mapping[str, Any], original: Matrix) -> Matrix:
     return Matrix(m.rows, original.aug)
 
 
+MAX_STEPS = 60
+_STEP_FUNCS: dict[str, Callable[..., Step]] = {"swap": swap, "scale": scale, "add": add}
+
+
+def _check_steps(m: Matrix, raw: Any) -> tuple[GradeResult | None, Matrix]:
+    """Confere cada passo que o aluno escreveu: a operação é válida e a matriz que ele
+    anotou é mesmo o resultado dela aplicada à matriz anterior (a dele).
+
+    Cada passo é ``{"op": "swap"|"scale"|"add", "rows": [i, j], "factor": "3/2",
+    "matrix": {"rows": ...}}``, com linhas 0-based como em ``algelab.Step``.
+    Devolve o erro no primeiro passo que não confere (``None`` se todos conferem) e a
+    última matriz anotada.
+    """
+    if not isinstance(raw, list) or not 1 <= len(raw) <= MAX_STEPS:
+        raise InputError(f"'passos' precisa ser uma lista com 1 a {MAX_STEPS} passos")
+    prev = m
+    for k, item in enumerate(raw, start=1):
+        if not isinstance(item, Mapping):
+            raise InputError(f"passo {k}: precisa ser um objeto")
+        op, rows, factor = item.get("op"), item.get("rows"), item.get("factor")
+        if op not in _STEP_FUNCS:
+            raise InputError(f"passo {k}: 'op' precisa ser 'swap', 'scale' ou 'add'")
+        if not isinstance(rows, list) or not all(
+            isinstance(r, int) and not isinstance(r, bool) for r in rows
+        ):
+            raise InputError(f"passo {k}: 'rows' precisa ser uma lista de inteiros")
+        args: list[Any] = list(rows)
+        if op != "swap":
+            args.append(parse_scalar(factor))
+        claimed = _answer_matrix(item, m)
+        partial = 0.5 * (k - 1) / len(raw)
+        try:
+            expected = _STEP_FUNCS[op](prev, *args)
+        except (TypeError, ValueError) as exc:
+            return _wrong(
+                f"Passo {k}: operação inválida ({exc}).",
+                partial,
+                concept="operacoes-elementares",
+                step=k,
+            ), claimed
+        if claimed != expected.matrix:
+            row = next(i for i in range(m.nrows) if claimed.rows[i] != expected.matrix.rows[i])
+            return _wrong(
+                f"Passo {k} ({expected.note}): a conta não confere na linha {row + 1}.",
+                partial,
+                concept="operacoes-elementares",
+                step=k,
+            ), claimed
+        prev = claimed
+    return None, prev
+
+
 def _escalonamento(m: Matrix, resposta: Mapping[str, Any]) -> GradeResult:
     answer = _answer_matrix(resposta, m)
     if not is_echelon(answer):
-        return _wrong("A matriz não está na forma escalonada por linhas.")
+        return _wrong("A matriz não está na forma escalonada por linhas.", concept="escalonamento")
     if rref(answer).matrix != rref(m).matrix:
-        return _wrong("A matriz está escalonada, mas não é equivalente por linhas à original.")
+        return _wrong(
+            "A matriz está escalonada, mas não é equivalente por linhas à original.",
+            concept="operacoes-elementares",
+        )
     return _ok()
 
 
@@ -65,8 +137,11 @@ def _rref(m: Matrix, resposta: Mapping[str, Any]) -> GradeResult:
     if answer == rref(m).matrix:
         return _ok()
     if not is_rref(answer):
-        return _wrong("A matriz não está na forma escalonada reduzida por linhas.")
-    return _wrong("A matriz está na forma reduzida, mas não é equivalente à original.")
+        return _wrong("A matriz não está na forma escalonada reduzida por linhas.", concept="rref")
+    return _wrong(
+        "A matriz está na forma reduzida, mas não é equivalente à original.",
+        concept="operacoes-elementares",
+    )
 
 
 RREF_PARTS = ("rref", "posto", "nulidade")
@@ -85,21 +160,22 @@ def _rref_parts(m: Matrix, resposta: Mapping[str, Any], parts: list[str]) -> Gra
     Cada parte vale o mesmo; ``nota_parcial`` é a fração de partes certas.
     """
     r = rank(m).rank
-    checks: list[tuple[bool, str]] = []
+    checks: list[tuple[bool, str, str | None]] = []
     if "rref" in parts:
         result = _rref(m, resposta)
-        checks.append((result.correto, result.feedback))
+        checks.append((result.correto, result.feedback, result.error_concept))
     if "posto" in parts:
         ok = _int_field(resposta, "rank") == r
-        checks.append((ok, "Posto errado: conte as linhas não nulas da forma escalonada."))
+        msg = "Posto errado: conte as linhas não nulas da forma escalonada."
+        checks.append((ok, msg, "posto"))
     if "nulidade" in parts:
         ok = _int_field(resposta, "nullity") == m.ncoef - r
-        checks.append((ok, "Nulidade errada: é o número de colunas menos o posto."))
-    right = sum(ok for ok, _ in checks)
+        checks.append((ok, "Nulidade errada: é o número de colunas menos o posto.", "posto"))
+    right = sum(ok for ok, _, _ in checks)
     if right == len(checks):
         return _ok()
-    wrong = " ".join(msg for ok, msg in checks if not ok)
-    return _wrong(wrong, right / len(checks))
+    wrong = [(msg, concept) for ok, msg, concept in checks if not ok]
+    return _wrong(" ".join(msg for msg, _ in wrong), right / len(checks), concept=wrong[0][1])
 
 
 def _posto(m: Matrix, resposta: Mapping[str, Any]) -> GradeResult:
@@ -109,7 +185,9 @@ def _posto(m: Matrix, resposta: Mapping[str, Any]) -> GradeResult:
     expected = rank(m).rank
     if value == expected:
         return _ok()
-    return _wrong("O posto está errado. Conte as linhas não nulas de uma forma escalonada.")
+    return _wrong(
+        "O posto está errado. Conte as linhas não nulas de uma forma escalonada.", concept="posto"
+    )
 
 
 def _kind(resposta: Mapping[str, Any]) -> SystemKind:
@@ -131,7 +209,8 @@ def _classificacao(m: Matrix, resposta: Mapping[str, Any]) -> GradeResult:
     if _kind(resposta) is c.kind:
         return _ok()
     return _wrong(
-        f"A classificação está errada: p_A = {c.rank_a}, p_M = {c.rank_m}, n = {c.n_vars}."
+        f"A classificação está errada: p_A = {c.rank_a}, p_M = {c.rank_m}, n = {c.n_vars}.",
+        concept="teorema-do-posto",
     )
 
 
@@ -140,7 +219,8 @@ def _solucao(m: Matrix, resposta: Mapping[str, Any]) -> GradeResult:
     c = result.classification
     if _kind(resposta) is not c.kind:
         return _wrong(
-            f"A classificação está errada: p_A = {c.rank_a}, p_M = {c.rank_m}, n = {c.n_vars}."
+            f"A classificação está errada: p_A = {c.rank_a}, p_M = {c.rank_m}, n = {c.n_vars}.",
+            concept="teorema-do-posto",
         )
     if c.kind is SystemKind.SI:
         return _ok()
@@ -157,10 +237,16 @@ def _solucao(m: Matrix, resposta: Mapping[str, Any]) -> GradeResult:
         return Matrix.from_rows([[x] for x in v])
 
     if a @ column(particular) != m.augmented_part():
-        return _wrong("A solução particular não satisfaz o sistema.", 0.5)
+        return _wrong(
+            "A solução particular não satisfaz o sistema.", 0.5, concept="solucao-parametrica"
+        )
     zero = Matrix.from_rows([[0]] * m.nrows)
     if any(a @ column(d) != zero for d in directions):
-        return _wrong("Alguma direção não é solução do sistema homogêneo associado.", 0.5)
+        return _wrong(
+            "Alguma direção não é solução do sistema homogêneo associado.",
+            0.5,
+            concept="solucao-parametrica",
+        )
     if len(directions) != c.n_free or (
         directions and rank(Matrix.from_rows(directions)).rank != len(directions)
     ):
@@ -168,6 +254,7 @@ def _solucao(m: Matrix, resposta: Mapping[str, Any]) -> GradeResult:
             f"São necessárias {c.n_free} direções linearmente independentes "
             f"(uma por variável livre).",
             0.5,
+            concept="solucao-parametrica",
         )
     return _ok()
 
@@ -180,13 +267,16 @@ def _inversa(m: Matrix, resposta: Mapping[str, Any]) -> GradeResult:
     if expected is None:
         if not invertible:
             return _ok()
-        return _wrong("A matriz não é invertível: o escalonamento de [A | I] gera linha nula.")
+        return _wrong(
+            "A matriz não é invertível: o escalonamento de [A | I] gera linha nula.",
+            concept="matriz-inversa",
+        )
     if not invertible:
-        return _wrong("A matriz é invertível.")
+        return _wrong("A matriz é invertível.", concept="matriz-inversa")
     answer = parse_matrix(resposta.get("inverse"))
     if answer == expected:
         return _ok()
-    return _wrong("A inversa está errada. Confira se A·B = I.")
+    return _wrong("A inversa está errada. Confira se A·B = I.", concept="matriz-inversa")
 
 
 GRADERS: dict[str, Callable[[Matrix, Mapping[str, Any]], GradeResult]] = {
@@ -210,6 +300,12 @@ def grade(enunciado: Mapping[str, Any], resposta: Mapping[str, Any]) -> GradeRes
         m = parse_matrix(enunciado.get("matrix"))
     except InputError as exc:
         raise ValueError(f"enunciado com matriz inválida: {exc}") from exc
+    if "passos" in resposta and op in ("escalonamento", "rref"):
+        error, final = _check_steps(m, resposta["passos"])
+        if error is not None:
+            return error
+        # Os passos conferem: a resposta é a última matriz anotada.
+        resposta = {**resposta, "matrix": final.to_json()}
     parts = enunciado.get("partes")
     if op == "rref" and parts is not None:
         if not isinstance(parts, list) or not parts or not set(parts) <= set(RREF_PARTS):
