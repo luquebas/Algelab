@@ -113,7 +113,11 @@ def add(
 
 
 def apply(m: Matrix, step: Step) -> Matrix:
-    """Aplica a operação descrita por ``step`` a ``m`` (ignora ``step.matrix``)."""
+    """Aplica a operação descrita por ``step`` a ``m`` (ignora ``step.matrix``).
+
+    Só para operações elementares com linhas; um passo ``product`` não é reaplicável."""
+    if not step.is_row_op:
+        raise ValueError(f"'{step.op}' não é uma operação elementar com linhas")
     return _apply(m, step.op, step.rows, step.factor)
 
 
