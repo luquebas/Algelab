@@ -164,7 +164,11 @@ async def test_attempts_are_graded_and_recorded(
     assert body["correto"] is True
     assert body["nota_parcial"] == 1.0
     assert body["concept_slug"] == "rref"
-    assert body["recomendacao"] is None
+    # Acertou sem histórico nos pré-requisitos: avança para o início do curso (fase 5).
+    assert (body["recomendacao"]["kind"], body["recomendacao"]["concept_slug"]) == (
+        "avancar",
+        "equacao-linear",
+    )
 
     r = await client.post(
         "/attempts", headers=headers, json={"exercise_id": "rref-1", "resposta": WRONG}
