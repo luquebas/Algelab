@@ -1,7 +1,7 @@
 # Grafo de conceitos de Álgebra Linear — fonte única da verdade.
 # Sincronizado com o banco pelo comando de seed (tabelas concepts e concept_edges).
 #
-# Derivado só do vault (Aulas_ALGELIN/01–15):
+# Derivado só do vault (Aulas_ALGELIN/01–17):
 #   - slug      = uma tag da nota onde o conceito é ensinado, ou o `algoritmo` dela;
 #   - algoritmo = valor do campo `algoritmo` do frontmatter da nota (opcional);
 #   - ordem     = ordem das aulas e, dentro da aula, ordem em que o conceito aparece;
@@ -293,3 +293,55 @@ concepts:
     prereqs:
       - { slug: transformacoes-lineares, peso: 1.0 }
       - { slug: base-e-dimensao, peso: 1.0 }
+
+  - slug: matriz-de-uma-transformacao
+    titulo: Matriz de uma transformação linear em relação a bases
+    bloco: 5
+    ordem: 31
+    nota: "Aulas_ALGELIN/16 - Matriz de uma Transformação Linear"
+    algoritmo: matriz-transformacao
+    prereqs:
+      - { slug: transformacoes-lineares, peso: 1.0 }
+      - { slug: base-e-dimensao, peso: 1.0 }
+      - { slug: multiplicacao, peso: 1.0 }
+      - { slug: solucao-parametrica, peso: 0.5 }
+
+  - slug: mudanca-de-base
+    titulo: Transformação identidade e matriz de mudança de base
+    bloco: 5
+    ordem: 32
+    nota: "Aulas_ALGELIN/16 - Matriz de uma Transformação Linear"
+    prereqs:
+      - { slug: matriz-de-uma-transformacao, peso: 1.0 }
+      - { slug: base-e-dimensao, peso: 1.0 }
+
+  - slug: transformacao-matricial
+    titulo: Transformação matricial (T_A(v) = Av)
+    bloco: 5
+    ordem: 33
+    nota: "Aulas_ALGELIN/17 - Composição e Transformações do Plano"
+    prereqs:
+      - { slug: multiplicacao, peso: 1.0 }
+      - { slug: transformacoes-lineares, peso: 1.0 }
+
+  - slug: composicao
+    titulo: Composição de transformações lineares e matriz da composição
+    bloco: 5
+    ordem: 34
+    nota: "Aulas_ALGELIN/17 - Composição e Transformações do Plano"
+    algoritmo: composicao-transformacoes
+    prereqs:
+      - { slug: transformacoes-lineares, peso: 1.0 }
+      - { slug: matriz-de-uma-transformacao, peso: 1.0 }
+      - { slug: multiplicacao, peso: 1.0 }
+
+  # Junta as tags rotacao, cisalhamento, reflexao e homotetia da aula 17
+  # (seção "Transformações lineares do plano no plano").
+  - slug: transformacoes-do-plano
+    titulo: Transformações do plano (homotetia, rotação, cisalhamento, reflexão)
+    bloco: 5
+    ordem: 35
+    nota: "Aulas_ALGELIN/17 - Composição e Transformações do Plano"
+    prereqs:
+      - { slug: matriz-de-uma-transformacao, peso: 1.0 }
+      - { slug: transformacao-matricial, peso: 0.5 }
