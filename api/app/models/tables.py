@@ -161,15 +161,23 @@ class Recommendation(Base):
     """Log das recomendações, para avaliar o recomendador."""
 
     __tablename__ = "recommendations"
-    __table_args__ = (CheckConstraint(_in("kind", RECOMMENDATION_KINDS), name="kind_valido"),)
+    __table_args__ = (
+        CheckConstraint(_in("kind", RECOMMENDATION_KINDS), name="kind_valido"),
+        CheckConstraint("dificuldade BETWEEN 1 AND 3", name="dificuldade_range"),
+        Index("ix_recommendations_user_created", "user_id", "created_at"),
+    )
 
     id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
-    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), index=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
     kind: Mapped[str] = mapped_column(String(16))
     concept_slug: Mapped[str] = mapped_column(ForeignKey("concepts.slug"))
     reason: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = _now()
     aceita: Mapped[bool | None] = mapped_column(Boolean)
+    # Tentativa que gerou a recomendação (None quando veio de GET /me/recommendations).
+    attempt_id: Mapped[int | None] = mapped_column(ForeignKey("attempts.id"))
+    # Dificuldade sugerida (REVISAR: menor que a do exercício errado; DIAGNOSTICAR: 1).
+    dificuldade: Mapped[int | None] = mapped_column(SmallInteger)
 
 
 class LessonCompletion(Base):

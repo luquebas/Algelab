@@ -2,7 +2,7 @@
 
 import uuid
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
@@ -79,6 +79,29 @@ class AttemptIn(BaseModel):
     dicas_usadas: int = Field(default=0, ge=0, le=100)
 
 
+class RecommendationOut(BaseModel):
+    """Recomendação registrada (ver docs/recomendacao.md, seção 2)."""
+
+    id: int
+    kind: Literal["voltar", "diagnosticar", "revisar", "avancar"]
+    concept_slug: str
+    titulo: str
+    reason: str
+    dificuldade: int | None  # dificuldade sugerida dos exercícios
+    quantidade: int | None  # quantos exercícios fazer (DIAGNOSTICAR)
+    created_at: datetime
+    aceita: bool | None
+
+
+class RecommendationsOut(BaseModel):
+    atual: RecommendationOut
+    historico: list[RecommendationOut]  # mais recentes primeiro (inclui a atual)
+
+
+class RecommendationAnswer(BaseModel):
+    aceita: bool
+
+
 class AttemptOut(BaseModel):
     id: int
     exercise_id: str
@@ -90,7 +113,7 @@ class AttemptOut(BaseModel):
     error_step: int | None
     error_concept: str | None
     created_at: datetime
-    recomendacao: dict[str, Any] | None = None  # fase 5
+    recomendacao: RecommendationOut
 
 
 class ConceptProgressOut(BaseModel):
