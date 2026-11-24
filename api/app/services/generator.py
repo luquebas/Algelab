@@ -15,6 +15,7 @@ from typing import Any
 
 from algelab import Matrix, is_echelon
 from app.services.answers import answer_key
+from app.services.generator_spaces import SPACE_BUILDERS, SPACE_CONCEPT_OPS
 
 # Conceito → op do exercício gerado.
 GENERATED_OPS: dict[str, str] = {
@@ -26,6 +27,7 @@ GENERATED_OPS: dict[str, str] = {
     "solucao-parametrica": "solucao",
     "sistemas-homogeneos": "solucao",
     "matriz-inversa": "inversa",
+    **SPACE_CONCEPT_OPS,  # aulas 10–17 (generator_spaces.py)
 }
 
 # Maior |entrada| aceita no enunciado, por dificuldade.
@@ -205,6 +207,17 @@ def generate(concept: str, dificuldade: int, seed: int) -> GeneratedExercise:
         raise ValueError("a dificuldade vai de 1 a 3")
     rng = random.Random(f"{concept}:{dificuldade}:{seed}")
     enunciado: dict[str, Any] = {"op": op}
+    if op in SPACE_BUILDERS:
+        enunciado_md, enunciado = SPACE_BUILDERS[op](rng, dificuldade, concept)
+        return GeneratedExercise(
+            id=f"gen-{concept}-d{dificuldade}-{seed}",
+            concept_slug=concept,
+            dificuldade=dificuldade,
+            seed=seed,
+            enunciado_md=enunciado_md,
+            enunciado=enunciado,
+            resposta=answer_key(enunciado),
+        )
     if op in ("escalonamento", "rref", "posto"):
         m = _matrix_exercise(rng, dificuldade)
         body = _bmatrix(m)

@@ -15,6 +15,9 @@ Formato da ``resposta`` esperado para cada ``op``:
 Para ``solucao`` aceita qualquer forma paramétrica equivalente: a solução particular
 precisa satisfazer o sistema e as direções precisam ser uma base do espaço das soluções
 do homogêneo.
+
+As ``op`` de espaços vetoriais e transformações lineares (combinação, LI, base, núcleo
+e imagem, matriz de uma TL, composição…) ficam em ``grading_spaces.py``.
 """
 
 from __future__ import annotations
@@ -37,6 +40,7 @@ from algelab import (
     solve,
     swap,
 )
+from app.services.grading_spaces import SPACE_GRADERS
 from app.services.matrices import InputError, parse_matrix, parse_scalar, parse_vector
 
 
@@ -294,12 +298,15 @@ def grade(enunciado: Mapping[str, Any], resposta: Mapping[str, Any]) -> GradeRes
     ``ValueError`` se o enunciado do exercício é inválido (erro de dados, não do aluno)."""
     op = enunciado.get("op")
     grader = GRADERS.get(op) if isinstance(op, str) else None
-    if grader is None:
+    if grader is None and op not in SPACE_GRADERS:
         raise ValueError(f"enunciado com 'op' desconhecida: {op!r}")
     try:
         m = parse_matrix(enunciado.get("matrix"))
     except InputError as exc:
         raise ValueError(f"enunciado com matriz inválida: {exc}") from exc
+    if grader is None:  # espaços vetoriais e transformações lineares (aulas 10–17)
+        correto, nota, feedback, concept = SPACE_GRADERS[str(op)](m, resposta, enunciado)
+        return GradeResult(correto, nota, feedback, None, concept)
     if "passos" in resposta and op in ("escalonamento", "rref"):
         error, final = _check_steps(m, resposta["passos"])
         if error is not None:

@@ -8,6 +8,7 @@ from hypothesis import strategies as st
 
 from algelab import Matrix, is_echelon
 from app.services.generator import BOUND, GENERATED_OPS, UnknownConcept, generate
+from app.services.generator_spaces import SPACE_CONCEPT_OPS
 from app.services.grading import grade
 from app.services.latex_math import find_matrices, parse_cases
 
@@ -31,7 +32,13 @@ def test_entradas_inteiras_pequenas_e_trabalho_a_fazer(
 ) -> None:
     ex = generate(concept, dificuldade, seed)
     m = Matrix.from_json(ex.enunciado["matrix"])
-    assert all(x.denominator == 1 and abs(x) <= BOUND[dificuldade] for r in m.rows for x in r)
+    # Em "matriz-canonica" a matriz é o gabarito: a contração de fator 1/2 é legítima.
+    integer = ex.enunciado["op"] != "matriz-canonica"
+    assert all(
+        (x.denominator == 1 or not integer) and abs(x) <= BOUND[dificuldade]
+        for r in m.rows
+        for x in r
+    )
     if ex.enunciado["op"] in ("escalonamento", "rref"):
         assert not is_echelon(m)  # não pode vir pronta
 
@@ -40,6 +47,8 @@ def test_entradas_inteiras_pequenas_e_trabalho_a_fazer(
 @given(concepts, levels, seeds)
 def test_latex_do_enunciado_reproduz_a_matriz(concept: str, dificuldade: int, seed: int) -> None:
     ex = generate(concept, dificuldade, seed)
+    if concept in SPACE_CONCEPT_OPS:
+        return  # vetores e fórmulas no enunciado (ver test_grading_spaces.py)
     m = Matrix.from_json(ex.enunciado["matrix"])
     if m.aug:
         system = parse_cases(ex.enunciado_md)

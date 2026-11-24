@@ -69,7 +69,22 @@ class ExerciseOut(BaseModel):
 
 
 class LabIn(BaseModel):
-    matrix: dict[str, Any]
+    """Entrada do laboratório; cada algoritmo usa só alguns campos (ver services/lab.py).
+
+    - ``matrix``: escalonamento, rref, posto, inversa, núcleo e imagem e a ``[T]`` canônica
+      da matriz de uma TL;
+    - ``vectors`` (+ ``w``): combinação linear, teste LI, base e dimensão;
+    - ``partida``/``chegada``: bases da matriz de uma TL (sem ``matrix``: mudança de base);
+    - ``s``/``t``: as matrizes de ``S`` e ``T`` na composição ``S∘T``.
+    """
+
+    matrix: dict[str, Any] | None = None
+    vectors: list[list[Any]] | None = None
+    w: list[Any] | None = None
+    partida: list[list[Any]] | None = None
+    chegada: list[list[Any]] | None = None
+    s: dict[str, Any] | None = None
+    t: dict[str, Any] | None = None
 
 
 class AttemptIn(BaseModel):

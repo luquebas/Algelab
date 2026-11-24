@@ -10,10 +10,13 @@ from collections.abc import Mapping
 from typing import Any
 
 from algelab import Matrix, format_fraction, gauss, inverse, rank, rref, solve
+from app.services.grading_spaces import SPACE_OPS, space_answer_key
 
 
 def answer_key(enunciado: Mapping[str, Any]) -> dict[str, Any]:
     op = enunciado["op"]
+    if op in SPACE_OPS:
+        return space_answer_key(enunciado)
     m = Matrix.from_json(enunciado["matrix"])
     if op == "rref":
         r = rank(m).rank
