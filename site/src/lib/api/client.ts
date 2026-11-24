@@ -55,6 +55,22 @@ export interface AttemptResult {
   feedback: string;
   error_step: number | null;
   error_concept: string | null;
+  recomendacao: Recommendation;
+}
+
+export type RecommendationKind = "voltar" | "diagnosticar" | "revisar" | "avancar";
+
+/** Recomendação registrada no servidor (docs/recomendacao.md, seção 2). */
+export interface Recommendation {
+  id: number;
+  kind: RecommendationKind;
+  concept_slug: string;
+  titulo: string;
+  reason: string;
+  dificuldade: number | null;
+  quantidade: number | null;
+  created_at: string;
+  aceita: boolean | null;
 }
 
 export type Level = "sem_dados" | "fraco" | "em_progresso" | "dominado";
@@ -168,6 +184,15 @@ export class ApiClient {
 
   progress(): Promise<ConceptProgress[]> {
     return this.request<ConceptProgress[]>("GET", "/me/progress");
+  }
+
+  recommendations(): Promise<{ atual: Recommendation; historico: Recommendation[] }> {
+    return this.request("GET", "/me/recommendations");
+  }
+
+  /** Registra se o usuário seguiu a recomendação. */
+  answerRecommendation(id: number, aceita: boolean): Promise<Recommendation> {
+    return this.request<Recommendation>("PUT", `/me/recommendations/${id}`, { json: { aceita } });
   }
 }
 

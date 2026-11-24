@@ -1,6 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import type { Core } from "cytoscape";
-import { ApiClient, ApiError, browserStorage, type ConceptProgress, type Graph } from "../lib/api/client";
+import {
+  ApiClient,
+  ApiError,
+  browserStorage,
+  type ConceptProgress,
+  type Graph,
+  type Recommendation,
+} from "../lib/api/client";
+import { KIND_LABELS } from "../lib/recommendation";
+import RecommendationCard from "./RecommendationCard";
 import { DEFAULT_API_URL } from "../lib/lab/api";
 import { buildElements, hitRate, LEVEL_LABELS, LEVELS, levelCounts } from "../lib/progress/graph";
 import { loginHref } from "../lib/session";
@@ -87,6 +96,7 @@ function showFromBase(cy: Core) {
 export default function ProgressPanel({ base }: { base: string }) {
   const [api] = useState(() => new ApiClient(browserStorage(), API_URL));
   const [data, setData] = useState<{ graph: Graph; progress: ConceptProgress[] } | null>(null);
+  const [recs, setRecs] = useState<{ atual: Recommendation; historico: Recommendation[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const box = useRef<HTMLDivElement>(null);
 
@@ -96,6 +106,8 @@ export default function ProgressPanel({ base }: { base: string }) {
       ([graph, progress]) => setData({ graph, progress }),
       (exc: unknown) => setError(exc instanceof ApiError ? exc.message : String(exc)),
     );
+    // A recomendação é um extra: se falhar, o painel continua.
+    api.recommendations().then(setRecs, () => setRecs(null));
   }, [api]);
 
   useEffect(() => {
@@ -148,6 +160,25 @@ export default function ProgressPanel({ base }: { base: string }) {
 
   return (
     <div className="progress">
+      {recs && (
+        <section aria-labelledby="rec-titulo">
+          <h2 id="rec-titulo">O que estudar agora</h2>
+          <RecommendationCard key={recs.atual.id} rec={recs.atual} api={api} base={base} />
+          {recs.historico.length > 1 && (
+            <details>
+              <summary>Recomendações anteriores</summary>
+              <ul className="recommendation-history">
+                {recs.historico.slice(1).map((r) => (
+                  <li key={r.id}>
+                    {new Date(r.created_at).toLocaleDateString("pt-BR")} · {KIND_LABELS[r.kind]}: {r.titulo}
+                    {r.aceita === true ? " (seguida)" : r.aceita === false ? " (dispensada)" : ""}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </section>
+      )}
       <ul className="level-summary">
         {LEVELS.map((lvl) => (
           <li key={lvl} className={`level-chip level-${lvl}`}>

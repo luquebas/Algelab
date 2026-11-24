@@ -3,7 +3,9 @@ import { ApiClient, ApiError, browserStorage, type AttemptResult, type Exercise 
 import { AnswerError, answerFields, buildAnswer, isVisible, type FieldSpec, type Fields } from "../lib/exercises/answer";
 import { renderStatement } from "../lib/exercises/statement";
 import { DEFAULT_API_URL } from "../lib/lab/api";
+import { difficultyFromQuery } from "../lib/recommendation";
 import { loginHref } from "../lib/session";
+import RecommendationCard from "./RecommendationCard";
 
 const API_URL = import.meta.env.PUBLIC_API_URL || DEFAULT_API_URL;
 const DIFICULDADES = ["", "Fácil", "Médio", "Difícil"];
@@ -66,7 +68,8 @@ export default function Practice({ slug, base }: Props) {
   const [result, setResult] = useState<AttemptResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [dificuldade, setDificuldade] = useState(1);
+  // `?dificuldade=` vem do link de uma recomendação (REVISAR, DIAGNOSTICAR).
+  const [dificuldade, setDificuldade] = useState(() => difficultyFromQuery(window.location.search) ?? 1);
   const started = useRef(Date.now());
 
   const fail = (exc: unknown) => setError(exc instanceof ApiError ? exc.message : String(exc));
@@ -98,10 +101,10 @@ export default function Practice({ slug, base }: Props) {
     );
   }
 
-  async function generate() {
+  async function generate(nivel: number = dificuldade) {
     setBusy(true);
     try {
-      open(await api.generate(slug, dificuldade));
+      open(await api.generate(slug, nivel));
     } catch (exc) {
       fail(exc);
     } finally {
@@ -131,6 +134,13 @@ export default function Practice({ slug, base }: Props) {
     }
   }
 
+  /** REVISAR no próprio conceito: com gerador, um exercício mais simples; sem, a lista. */
+  function practiceEasier(nivel: number) {
+    setDificuldade(nivel);
+    if (hasGenerator) void generate(nivel);
+    else setCurrent(null);
+  }
+
   return (
     <div className="practice">
       <aside className="practice-list" aria-label="Exercícios">
@@ -143,7 +153,7 @@ export default function Practice({ slug, base }: Props) {
                 <option value={2}>Médio</option>
                 <option value={3}>Difícil</option>
               </select>
-              <button type="button" className="btn-primary" onClick={generate} disabled={busy}>
+              <button type="button" className="btn-primary" onClick={() => generate()} disabled={busy}>
                 Gerar
               </button>
             </div>
@@ -218,12 +228,22 @@ export default function Practice({ slug, base }: Props) {
                     </button>
                   )}
                   {current.origem === "gerado" && (
-                    <button type="button" className="btn-primary" onClick={generate} disabled={busy}>
+                    <button type="button" className="btn-primary" onClick={() => generate()} disabled={busy}>
                       Outro exercício
                     </button>
                   )}
                 </div>
               </div>
+            )}
+            {result && (
+              <RecommendationCard
+                key={result.id}
+                rec={result.recomendacao}
+                api={api}
+                base={base}
+                currentSlug={slug}
+                onPracticeHere={practiceEasier}
+              />
             )}
           </form>
         )}

@@ -2017,6 +2017,50 @@ button:active:not(:disabled) {
   background: var(--lvl-fraco-bg);
 }
 
+/* Recomendação (após cada tentativa e no painel) */
+.recommendation {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1rem 1.25rem;
+  border: 1.5px solid var(--border);
+  border-left: 4px solid var(--red);
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+
+.recommendation p {
+  margin: 0;
+}
+
+.recommendation .eyebrow {
+  color: var(--red-text);
+}
+
+.recommendation.rec-avancar {
+  border-left-color: var(--lvl-dominado);
+}
+
+.recommendation.rec-avancar .eyebrow {
+  color: var(--lvl-dominado);
+}
+
+.recommendation.rec-revisar {
+  border-left-color: var(--lvl-progresso);
+}
+
+.recommendation.rec-revisar .eyebrow {
+  color: var(--lvl-progresso);
+}
+
+.recommendation-history {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+
 /* Painel de progresso */
 .progress {
   display: grid;
