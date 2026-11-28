@@ -7,8 +7,10 @@ const base = import.meta.env.BASE_URL.endsWith("/") ? import.meta.env.BASE_URL :
 const BLOCOS: Record<number, string> = {
   1: "Sistemas lineares",
   2: "Matrizes",
+  3: "Determinantes",
   4: "Espaços vetoriais",
   5: "Transformações lineares",
+  6: "Autovalores e autovetores",
 };
 const blocos = [...new Set(concepts.map((c) => c.bloco))].sort((a, b) => a - b);
 ---

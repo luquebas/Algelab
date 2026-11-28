@@ -1,7 +1,7 @@
 # Grafo de conceitos de Álgebra Linear — fonte única da verdade.
 # Sincronizado com o banco pelo comando de seed (tabelas concepts e concept_edges).
 #
-# Derivado só do vault (Aulas_ALGELIN/01–17):
+# Derivado só do vault (Aulas_ALGELIN/01–20):
 #   - slug      = uma tag da nota onde o conceito é ensinado, ou o `algoritmo` dela;
 #   - algoritmo = valor do campo `algoritmo` do frontmatter da nota (opcional);
 #   - ordem     = ordem das aulas e, dentro da aula, ordem em que o conceito aparece;
@@ -11,8 +11,8 @@
 # Campos:
 #   slug      identificador estável (usado em exercícios, tentativas e tags do vault)
 #   titulo    nome exibido
-#   bloco     1 sistemas · 2 matrizes · 4 espaços vetoriais · 5 transformações lineares
-#             (o vault não tem bloco 3)
+#   bloco     1 sistemas · 2 matrizes · 3 determinantes · 4 espaços vetoriais
+#             5 transformações lineares · 6 autovalores e autovetores
 #   ordem     posição na sequência do curso
 #   nota      nota do vault que explica o conceito
 #   algoritmo (opcional) algoritmo da nota, usado em POST /lab/{algoritmo}
@@ -345,3 +345,37 @@ concepts:
     prereqs:
       - { slug: matriz-de-uma-transformacao, peso: 1.0 }
       - { slug: transformacao-matricial, peso: 0.5 }
+
+  # Aulas 18–20 (ainda rascunho no vault). O campo `algoritmo` das notas (determinante,
+  # autovalores, diagonalizacao) fica de fora até o laboratório implementar essas operações.
+  - slug: determinantes
+    titulo: Determinantes, cofatores e matriz adjunta
+    bloco: 3
+    ordem: 36
+    nota: "Aulas_ALGELIN/18 - Determinantes"
+    prereqs:
+      - { slug: multiplicacao, peso: 1.0 }
+      - { slug: transposta, peso: 1.0 }
+      - { slug: gauss, peso: 1.0 }
+      - { slug: matriz-inversa, peso: 0.5 }
+
+  - slug: autovalores
+    titulo: Autovalores, autovetores e polinômio característico
+    bloco: 6
+    ordem: 37
+    nota: "Aulas_ALGELIN/19 - Autovalores e Autovetores"
+    prereqs:
+      - { slug: determinantes, peso: 1.0 }
+      - { slug: sistemas-homogeneos, peso: 1.0 }
+      - { slug: matriz-de-uma-transformacao, peso: 1.0 }
+      - { slug: subespacos, peso: 0.5 }
+
+  - slug: diagonalizacao
+    titulo: Diagonalização de operadores
+    bloco: 6
+    ordem: 38
+    nota: "Aulas_ALGELIN/20 - Diagonalização de Operadores"
+    prereqs:
+      - { slug: autovalores, peso: 1.0 }
+      - { slug: base-e-dimensao, peso: 1.0 }
+      - { slug: matriz-de-uma-transformacao, peso: 1.0 }
