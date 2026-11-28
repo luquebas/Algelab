@@ -63,6 +63,20 @@ const labLink = algoritmo ? `${base}lab/?alg=${algoritmo}` : null;
           )
         }
         {
+          lesson.concepts.length > 0 && (
+            <section>
+              <h2>Exercícios</h2>
+              <ul class="exercise-links">
+                {lesson.concepts.map((c) => (
+                  <li>
+                    <a href={`${base}exercicios/${c.slug}/`}>{c.titulo} →</a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        }
+        {
           labLink && (
             <a class="btn btn-primary lab-cta" href={labLink}>
               Praticar no laboratório

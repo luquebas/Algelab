@@ -3,14 +3,19 @@ import Lab from "../components/Lab";
 import Base from "../layouts/Base.astro";
 ---
 
-<Base title="Laboratório" description="Gauss, Gauss-Jordan, posto e inversa com cada operação elementar.">
-  <p class="eyebrow">Operações elementares</p>
+<Base
+  title="Laboratório"
+  description="Os algoritmos das aulas passo a passo: escalonamento, posto, inversa, combinação linear, LI/LD, base, núcleo e imagem, matriz de uma transformação e composição."
+>
+  <p class="eyebrow">Passo a passo</p>
   <h1>Laboratório</h1>
   <p class="lead">
-    Digite uma matriz, escolha o algoritmo e acompanhe cada operação elementar: permuta (<span
-      class="nowrap">L<sub>i</sub> ↔ L<sub>j</sub></span>), multiplicação por escalar (<span class="nowrap"
-      >L<sub>i</sub> → βL<sub>i</sub></span>) e soma de múltiplo (<span class="nowrap"
-      >L<sub>i</sub> → L<sub>i</sub> + βL<sub>j</sub></span>). As contas são feitas na API, com frações exatas.
+    Escolha um algoritmo das aulas, digite os dados (ou use o exemplo da aula) e acompanhe cada passo. O resultado
+    vem dividido em <strong>etapas</strong>: cada uma diz o que vai ser feito e por quê. Depois aparecem as operações
+    com linhas (<span class="nowrap">L<sub>i</sub> ↔ L<sub>j</sub></span>, <span class="nowrap"
+      >L<sub>i</sub> → βL<sub>i</sub></span>, <span class="nowrap">L<sub>i</sub> → L<sub>i</sub> + βL<sub>j</sub></span
+    >) ou, nos produtos de matrizes, cada entrada c<sub>ij</sub>. No fim vem a conclusão, na notação da aula. As contas
+    são feitas na API, com frações exatas.
   </p>
   <Lab client:only="react" />
   <noscript>O laboratório precisa de JavaScript.</noscript>

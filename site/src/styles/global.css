@@ -779,6 +779,7 @@ button:disabled {
 }
 
 .concept-list,
+.exercise-links,
 .toc {
   list-style: none;
   padding: 0;
@@ -1111,6 +1112,10 @@ button:disabled {
 
 .lab-input .help {
   margin: 0;
+  font-weight: 400;
+  font-size: var(--fs-small);
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .lab-input button[type="submit"] {
@@ -1277,6 +1282,107 @@ button:disabled {
 .lab-result {
   border-top: 1px solid var(--border);
   padding-top: 0.75rem;
+}
+
+.lab-result .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* Laboratório: objetivo, etapas e produto de matrizes (aulas 10–17) */
+.lab-goal {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-small);
+}
+
+.stage-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+
+.stage-list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.stage-number {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.stage-list li.is-done .stage-number {
+  border-color: var(--lvl-dominado);
+  color: var(--lvl-dominado);
+}
+
+.stage-list li.is-current {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.stage-list li.is-current .stage-number {
+  border-color: var(--red);
+  background: var(--red);
+  color: var(--on-red);
+}
+
+.stage-card {
+  padding: 0.75rem 1.25rem;
+  border-left: 4px solid var(--red);
+  background: var(--surface-2);
+}
+
+.stage-text p {
+  margin: 0.35rem 0 0;
+}
+
+.stage-text .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.matrix.no-labels {
+  --label: 0.3rem;
+  padding-left: 0.4rem;
+}
+
+.product-view {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.product-op {
+  font-size: 1.3rem;
+  color: var(--muted);
+}
+
+.cell.col-on {
+  background: var(--blush);
+}
+
+.cell.focus {
+  color: var(--red-text);
+  font-weight: 700;
+  background: var(--blush);
+}
+
+.cell.pending {
+  color: var(--muted);
 }
 
 /* ---------- Busca (Pagefind) ---------- */
@@ -2180,4 +2286,31 @@ button:active:not(:disabled) {
   .session-link {
     margin-left: auto;
   }
+}
+
+/* Resolução do exercício (botão "Ver resolução") */
+.exercise-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.solution {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-left: 4px solid var(--lvl-progresso);
+  background: var(--surface-2);
+  min-width: 0;
+}
+
+.solution p {
+  margin: 0;
+}
+
+.solution-title {
+  font-family: var(--font-display);
+  font-weight: 750;
+  font-size: 1.1rem;
 }

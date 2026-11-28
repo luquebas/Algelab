@@ -1,5 +1,4 @@
-import type { MatrixJson } from "../matrix-text";
-import type { LabResult } from "./types";
+import type { LabInput, LabResult } from "./types";
 
 export const DEFAULT_API_URL = "http://127.0.0.1:8000";
 
@@ -26,7 +25,7 @@ export function errorMessage(body: unknown, status: number): string {
 export async function runLab(
   apiUrl: string,
   algoritmo: string,
-  matrix: MatrixJson,
+  input: LabInput,
   fetchFn: typeof fetch = fetch,
 ): Promise<LabResult> {
   let response: Response;
@@ -34,7 +33,7 @@ export async function runLab(
     response = await fetchFn(`${apiUrl.replace(/\/+$/, "")}/lab/${encodeURIComponent(algoritmo)}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ matrix }),
+      body: JSON.stringify(input),
     });
   } catch {
     throw new ApiError(`não foi possível falar com a API em ${apiUrl} (ela está rodando?)`, null);

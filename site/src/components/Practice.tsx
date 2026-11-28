@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ApiClient, ApiError, browserStorage, type AttemptResult, type Exercise } from "../lib/api/client";
+import { ApiClient, ApiError, browserStorage, type AttemptResult, type Exercise, type Solution } from "../lib/api/client";
 import { AnswerError, answerFields, buildAnswer, isVisible, type FieldSpec, type Fields } from "../lib/exercises/answer";
+import { labHref } from "../lib/exercises/solution";
 import { renderStatement } from "../lib/exercises/statement";
 import { DEFAULT_API_URL } from "../lib/lab/api";
 import { difficultyFromQuery } from "../lib/recommendation";
@@ -37,7 +38,7 @@ function Field({ spec, value, onChange }: { spec: FieldSpec; value: string; onCh
     </fieldset>
   );
   if (spec.kind === "kind") return choice([["SPD", "SPD"], ["SPI", "SPI"], ["SI", "SI"]]);
-  if (spec.kind === "invertible") return choice([["sim", "Sim"], ["nao", "Não"]]);
+  if (spec.kind === "yesno") return choice([["sim", "Sim"], ["nao", "Não"]]);
   if (spec.kind === "self") return choice([["sim", "Acertei"], ["nao", "Errei"]]);
   const multiline = spec.kind === "matrix" || spec.kind === "vectors";
   return (
@@ -68,6 +69,10 @@ export default function Practice({ slug, base }: Props) {
   const [result, setResult] = useState<AttemptResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [solution, setSolution] = useState<Solution | null>(null);
+  const [loadingSolution, setLoadingSolution] = useState(false);
+  // Viu a resolução antes de responder: a tentativa vai com `dicas_usadas = 1`.
+  const sawSolution = useRef(false);
   // `?dificuldade=` vem do link de uma recomendação (REVISAR, DIAGNOSTICAR).
   const [dificuldade, setDificuldade] = useState(() => difficultyFromQuery(window.location.search) ?? 1);
   const started = useRef(Date.now());
@@ -87,11 +92,15 @@ export default function Practice({ slug, base }: Props) {
     setFields({});
     setResult(null);
     setError(null);
+    setSolution(null);
+    sawSolution.current = false;
     started.current = Date.now();
   }, []);
 
   const specs = useMemo(() => (current ? answerFields(current) : []), [current]);
   const statement = useMemo(() => (current ? renderStatement(current.enunciado_md) : ""), [current]);
+  const solutionHtml = useMemo(() => (solution ? renderStatement(solution.resolucao_md) : ""), [solution]);
+  const solutionLab = solution ? labHref(base, solution.lab) : null;
 
   if (!api.loggedIn) {
     return (
@@ -126,11 +135,25 @@ export default function Practice({ slug, base }: Props) {
     setBusy(true);
     try {
       const seconds = Math.round((Date.now() - started.current) / 1000);
-      setResult(await api.attempt(current.id, resposta, Math.min(seconds, 86_400)));
+      setResult(await api.attempt(current.id, resposta, Math.min(seconds, 86_400), sawSolution.current ? 1 : 0));
     } catch (exc) {
       fail(exc);
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function showSolution() {
+    if (!current) return;
+    // Só conta como dica se o aluno ainda não respondeu (ou vai tentar de novo).
+    if (!result || !result.correto) sawSolution.current = true;
+    setLoadingSolution(true);
+    try {
+      setSolution(await api.solution(current.id));
+    } catch (exc) {
+      fail(exc);
+    } finally {
+      setLoadingSolution(false);
     }
   }
 
@@ -204,10 +227,31 @@ export default function Practice({ slug, base }: Props) {
                   <Field key={s.name} spec={s} value={fields[s.name] ?? ""} onChange={(v) => setFields({ ...fields, [s.name]: v })} />
                 ))}
             </div>
-            {!result && (
-              <button type="submit" disabled={busy}>
-                {busy ? "Corrigindo…" : current.tipo === "aberta" ? "Registrar" : "Corrigir"}
-              </button>
+            <div className="exercise-actions">
+              {!result && (
+                <button type="submit" disabled={busy}>
+                  {busy ? "Corrigindo…" : current.tipo === "aberta" ? "Registrar" : "Corrigir"}
+                </button>
+              )}
+              {current.tipo === "computavel" && !solution && (
+                <button type="button" className="btn-outline" onClick={showSolution} disabled={loadingSolution}>
+                  {loadingSolution ? "Carregando…" : "Ver resolução"}
+                </button>
+              )}
+            </div>
+            {solution && (
+              <div className="solution" role="region" aria-label="Resolução">
+                <p className="solution-title">Resolução</p>
+                <div className="exercise-statement" dangerouslySetInnerHTML={{ __html: solutionHtml }} />
+                {solutionLab && (
+                  <div className="verdict-actions">
+                    <a className="btn btn-primary" href={solutionLab}>
+                      Resolver no laboratório, passo a passo
+                    </a>
+                  </div>
+                )}
+                {!result && <p className="help">Ver a resolução antes de responder fica registrado na tentativa.</p>}
+              </div>
             )}
             {error && (
               <p className="error" role="alert">

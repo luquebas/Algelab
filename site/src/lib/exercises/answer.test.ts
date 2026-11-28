@@ -102,3 +102,55 @@ describe("variableNames", () => {
     expect(variableNames(ex({ op: "solucao", matrix: SYS }))).toEqual(["x_1", "x_2"]);
   });
 });
+
+describe("exercícios das aulas 10–17", () => {
+  // Vetores (1, 0, 1) e (0, 1, 1) nas colunas; w = (1, 1, 2) depois da barra.
+  const COMB = { rows: [["1", "0", "1"], ["0", "1", "1"], ["1", "1", "2"]], aug: 1 };
+  const VS = { rows: [["1", "0"], ["0", "1"], ["1", "1"]], aug: 0 }; // 2 vetores de ℝ³
+  const T = { rows: [["1", "1", "0"], ["0", "1", "1"]], aug: 0 }; // T: ℝ³ → ℝ²
+
+  it("combinação linear: coeficientes só se for combinação", () => {
+    const e = ex({ op: "combinacao", matrix: COMB });
+    const [, coeffs] = answerFields(e);
+    expect(coeffs).toMatchObject({ name: "coefficients", length: 2 });
+    expect(isVisible(coeffs!, { is_combination: "nao" })).toBe(false);
+    expect(buildAnswer(e, { is_combination: "sim", coefficients: "(1, 1)" })).toEqual({
+      is_combination: true,
+      coefficients: ["1", "1"],
+    });
+    expect(buildAnswer(e, { is_combination: "nao", coefficients: "" })).toEqual({ is_combination: false });
+  });
+
+  it("LI: relação só se for LD, com um coeficiente por vetor", () => {
+    const e = ex({ op: "li", matrix: VS });
+    expect(buildAnswer(e, { independent: "sim" })).toEqual({ independent: true });
+    expect(buildAnswer(e, { independent: "nao", relation: "1 -1" })).toEqual({ independent: false, relation: ["1", "-1"] });
+    expect(() => buildAnswer(e, { independent: "nao", relation: "1 2 3" })).toThrow("são 2 valores");
+  });
+
+  it("base e núcleo/imagem aceitam lista vazia", () => {
+    expect(buildAnswer(ex({ op: "base", matrix: VS }), { dimension: "2", basis: "1 0 1\n0 1 1" })).toEqual({
+      dimension: 2,
+      basis: [["1", "0", "1"], ["0", "1", "1"]],
+    });
+    const e = ex({ op: "nucleo-imagem", matrix: T });
+    expect(answerFields(e).map((f) => f.length)).toEqual([3, 2]);
+    expect(buildAnswer(e, { kernel: "", image: "1 0\n1 1" })).toEqual({ kernel: [], image: [["1", "0"], ["1", "1"]] });
+  });
+
+  it("sim/não, vetor imagem e matrizes", () => {
+    expect(buildAnswer(ex({ op: "gera", matrix: VS }), { spans: "nao" })).toEqual({ spans: false });
+    expect(answerFields(ex({ op: "gera", matrix: VS }))[0]!.label).toBe("Os vetores geram ℝ³?");
+    expect(buildAnswer(ex({ op: "injetora", matrix: T }), { injective: "sim" })).toEqual({ injective: true });
+    expect(buildAnswer(ex({ op: "imagem-vetor", matrix: T }), { vector: "3, 5" })).toEqual({ vector: ["3", "5"] });
+    for (const op of ["matriz-tl", "mudanca-base", "composicao", "matriz-canonica"]) {
+      expect(buildAnswer(ex({ op, matrix: M22 }), { matrix: "0 -1\n1 0" })).toEqual({
+        matrix: { rows: [["0", "-1"], ["1", "0"]], aug: 0 },
+      });
+    }
+  });
+
+  it("tipo desconhecido", () => {
+    expect(() => answerFields(ex({ op: "determinante", matrix: M22 }))).toThrow(AnswerError);
+  });
+});

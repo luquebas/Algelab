@@ -1,5 +1,5 @@
-import { scalarToLatex } from "../matrix-text";
-import type { LabResult, StepJson } from "./types";
+import { scalarToLatex, type MatrixJson } from "../matrix-text";
+import type { LabResult, StageJson, StepJson } from "./types";
 
 const row = (i: number) => `L_{${i + 1}}`;
 
@@ -18,8 +18,22 @@ function coefficient(s: string): string {
   return scalarToLatex(s);
 }
 
-/** Operação elementar na notação das aulas: `L_2 \to L_2 - 3L_1`. */
-export function stepToLatex(step: StepJson): string {
+/** Fator de um produto: negativos e frações entre parênteses. */
+function factor(s: string): string {
+  const t = scalarToLatex(s);
+  return negative(s) || s.includes("/") ? `(${t})` : t;
+}
+
+/** `c_{21} = 2 \cdot 1 + 5 \cdot 1 = 7`: a conta da entrada calculada no passo. */
+export function productLatex(step: StepJson, factors: [MatrixJson, MatrixJson]): string {
+  const [i, j] = step.entry!;
+  const [a, b] = factors;
+  const terms = a.rows[i]!.map((x, k) => `${factor(x)} \\cdot ${factor(b.rows[k]![j]!)}`).join(" + ");
+  return `c_{${i + 1}${j + 1}} = ${terms} = ${scalarToLatex(step.factor!)}`;
+}
+
+/** Operação na notação das aulas: `L_2 \to L_2 - 3L_1`, ou a conta de `c_{ij}`. */
+export function stepToLatex(step: StepJson, factors?: [MatrixJson, MatrixJson] | null): string {
   const [i, j] = step.rows as [number, number];
   switch (step.op) {
     case "swap":
@@ -32,75 +46,89 @@ export function stepToLatex(step: StepJson): string {
       const mag = abs(f) === "1" ? "" : scalarToLatex(abs(f));
       return `${row(i)} \\to ${row(i)} ${sign} ${mag}${row(j)}`;
     }
+    case "product": {
+      if (factors) return productLatex(step, factors);
+      const [r, c] = step.entry!;
+      return `c_{${r + 1}${c + 1}} = ${scalarToLatex(step.factor!)}`;
+    }
   }
 }
 
 /** Linhas que a operação alterou (para destacar). */
 export function changedRows(step: StepJson): number[] {
+  if (step.op === "product") return [];
   return step.op === "swap" ? [...step.rows] : [step.rows[0]!];
 }
 
-/** Estado exibido no passo `index`: 0 é a matriz inicial; `k` é depois do k-ésimo passo. */
+/** Um quadro da navegação: a apresentação de uma etapa (`step = null`) ou um passo. */
+export interface Frame {
+  stage: number;
+  step: StepJson | null;
+  /** Número do passo entre todos os passos (1-based); 0 na apresentação. */
+  stepNumber: number;
+}
+
+export function frames(result: LabResult): Frame[] {
+  const out: Frame[] = [];
+  let n = 0;
+  result.stages.forEach((stage, s) => {
+    out.push({ stage: s, step: null, stepNumber: 0 });
+    for (const step of stage.steps) out.push({ stage: s, step, stepNumber: ++n });
+  });
+  return out;
+}
+
+/** O que a tela mostra no quadro `index`. */
 export interface View {
   index: number;
-  total: number;
-  matrix: LabResult["matrix"];
-  step: StepJson | null;
+  /** Último índice válido. */
+  last: number;
+  frame: Frame;
+  stage: StageJson;
+  matrix: MatrixJson;
+  /** Nas etapas de produto: quantas entradas (linha a linha) já foram calculadas. */
+  revealed: number | null;
 }
 
 export function viewAt(result: LabResult, index: number): View {
-  const total = result.steps.length;
-  const k = clampStep(index, total);
-  const step = k === 0 ? null : result.steps[k - 1]!;
-  return { index: k, total, matrix: step ? step.matrix : initialMatrix(result), step };
+  const all = frames(result);
+  const k = clampStep(index, all.length - 1);
+  const frame = all[k]!;
+  const stage = result.stages[frame.stage]!;
+  const matrix = frame.step ? frame.step.matrix : stage.start;
+  let revealed: number | null = null;
+  if (stage.factors) {
+    const ncols = matrix.rows[0]?.length ?? 0;
+    revealed = frame.step?.entry ? frame.step.entry[0] * ncols + frame.step.entry[1] + 1 : 0;
+  }
+  return { index: k, last: all.length - 1, frame, stage, matrix, revealed };
 }
 
-/** Matriz em que os passos operam: na inversa é `[A | I]`; nos demais, a própria entrada. */
-export function initialMatrix(result: LabResult): LabResult["input"] {
-  if (result.algoritmo !== "inversa-gauss-jordan") return result.input;
-  const n = result.input.rows.length;
-  return {
-    rows: result.input.rows.map((r, i) => [...r, ...Array.from({ length: n }, (_, j) => (i === j ? "1" : "0"))]),
-    aug: n,
-  };
+export function clampStep(index: number, last: number): number {
+  return Math.max(0, Math.min(last, Math.trunc(index)));
 }
 
-export function clampStep(index: number, total: number): number {
-  return Math.max(0, Math.min(total, Math.trunc(index)));
-}
-
-/** Teclas de navegação: ←/→ um passo, Home/End início e fim. `null` se a tecla não navega. */
-export function navigate(key: string, index: number, total: number): number | null {
+/** Teclas de navegação: ←/→ um quadro, Home/End início e fim. `null` se a tecla não navega. */
+export function navigate(key: string, index: number, last: number): number | null {
   switch (key) {
     case "ArrowLeft":
-      return clampStep(index - 1, total);
+      return clampStep(index - 1, last);
     case "ArrowRight":
-      return clampStep(index + 1, total);
+      return clampStep(index + 1, last);
     case "Home":
       return 0;
     case "End":
-      return total;
+      return last;
     default:
       return null;
   }
 }
 
-/** Resumo do resultado em pt-BR, conforme o algoritmo. */
-export function summary(result: LabResult): string {
-  const n = result.steps.length;
-  const ops = n === 1 ? "1 operação elementar" : `${n} operações elementares`;
-  switch (result.algoritmo) {
-    case "posto": {
-      // Posto = número de linhas não nulas da forma escalonada (um pivô por linha).
-      const r = result.rank ?? 0;
-      const linhas = r === 1 ? "1 linha não nula" : `${r} linhas não nulas`;
-      return `Posto = ${r}: a forma escalonada tem ${linhas}. Escalonamento feito com ${ops}.`;
-    }
-    case "inversa-gauss-jordan":
-      return result.invertible ? `A matriz é invertível (${ops}).` : `A matriz não é invertível (${ops}).`;
-    case "rref":
-      return `Forma escalonada reduzida obtida com ${ops}.`;
-    default:
-      return `Forma escalonada obtida com ${ops}.`;
-  }
+/** Rótulo do contador: "Etapa 1 de 2 · passo 3 de 9". */
+export function progressLabel(result: LabResult, view: View): string {
+  const total = result.steps.length;
+  const stages = result.stages.length;
+  const stage = stages > 1 ? `Etapa ${view.frame.stage + 1} de ${stages}` : "";
+  const step = view.frame.step ? `passo ${view.frame.stepNumber} de ${total}` : "apresentação";
+  return stage ? `${stage} · ${step}` : view.frame.step ? `Passo ${view.frame.stepNumber} de ${total}` : "Início";
 }

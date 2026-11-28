@@ -7,6 +7,7 @@
 
 import { TOKEN_KEY, type StorageLike } from "../completed-lessons";
 import { ApiError, DEFAULT_API_URL, errorMessage } from "../lab/api";
+import type { LabInput } from "../lab/types";
 
 export { ApiError, TOKEN_KEY };
 
@@ -43,6 +44,15 @@ export interface Exercise {
   enunciado: { op: string; partes?: string[]; variables?: string[]; matrix?: unknown } | null;
   origem: "vault" | "gerado";
   fonte: { arquivo: string; questao: string } | null;
+}
+
+/** Resposta de `GET /exercises/{id}/resolucao`. */
+export interface Solution {
+  exercise_id: string;
+  /** Gabarito em Markdown com LaTeX (mesmo formato dos enunciados). */
+  resolucao_md: string;
+  /** Algoritmo e entrada do laboratório que resolvem o exercício passo a passo. */
+  lab: { algoritmo: string; input: LabInput } | null;
 }
 
 export interface AttemptResult {
@@ -176,9 +186,14 @@ export class ApiClient {
     );
   }
 
-  attempt(exerciseId: string, resposta: Record<string, unknown>, duracaoS?: number): Promise<AttemptResult> {
+  solution(exerciseId: string): Promise<Solution> {
+    return this.request<Solution>("GET", `/exercises/${encodeURIComponent(exerciseId)}/resolucao`);
+  }
+
+  /** `dicasUsadas`: 1 se o aluno viu a resolução antes de responder. */
+  attempt(exerciseId: string, resposta: Record<string, unknown>, duracaoS?: number, dicasUsadas = 0): Promise<AttemptResult> {
     return this.request<AttemptResult>("POST", "/attempts", {
-      json: { exercise_id: exerciseId, resposta, duracao_s: duracaoS },
+      json: { exercise_id: exerciseId, resposta, duracao_s: duracaoS, dicas_usadas: dicasUsadas },
     });
   }
 
