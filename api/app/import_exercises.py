@@ -1,7 +1,10 @@
 """Importa as listas do vault para a tabela ``exercises`` (``origem = "vault"``).
 
-Uso: ``uv run python -m app.import_exercises "$VAULT_PATH/Exercicios_ALGELIN"``
+Uso: ``uv run python -m app.import_exercises "$VAULT_PATH/Exercicios_ALGELIN" content/listas``
 
+- Aceita várias pastas: as listas do vault e as transcritas no repositório (``content/listas``,
+  listas que por enquanto só existem em PDF no vault). Importe sempre todas juntas: um
+  exercício que não está em nenhuma pasta é tratado como removido.
 - Só lê o vault; nunca escreve nele.
 - Importa todas as listas, publicadas ou não.
 - Tudo numa transação: lê todas as listas antes de tocar no banco; se uma falhar, nada muda.
@@ -15,6 +18,7 @@ from __future__ import annotations
 import asyncio
 import sys
 from collections import defaultdict
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -37,12 +41,13 @@ class ImportReport:
 
 
 def read_lists(
-    folder: Path, concepts: list[tuple[str, str, int]]
+    folders: Path | Sequence[Path], concepts: list[tuple[str, str, int]]
 ) -> tuple[int, list[ExerciseSpec]]:
-    """Lê e valida todas as listas. ``concepts``: (slug, nota, ordem)."""
-    files = sorted(folder.glob("*.md"))
+    """Lê e valida todas as listas de uma ou mais pastas. ``concepts``: (slug, nota, ordem)."""
+    folders = [folders] if isinstance(folders, Path) else list(folders)
+    files = sorted((f for folder in folders for f in folder.glob("*.md")), key=lambda f: f.name)
     if not files:
-        raise VaultListError(f"nenhuma lista .md em {folder}")
+        raise VaultListError(f"nenhuma lista .md em {', '.join(map(str, folders))}")
     by_lesson: dict[str, list[str]] = defaultdict(list)
     for slug, nota, _ in sorted(concepts, key=lambda c: c[2]):
         by_lesson[nota.rsplit("/", 1)[-1]].append(slug)
@@ -108,29 +113,30 @@ async def import_specs(
     )
 
 
-async def _main(folder: Path) -> ImportReport:
+async def _main(folders: list[Path]) -> ImportReport:
     try:
         async with get_sessionmaker()() as session:
             rows = (await session.execute(select(Concept.slug, Concept.nota, Concept.ordem))).all()
             if not rows:
                 raise VaultListError("o banco não tem conceitos: rode o seed antes")
-            n_lists, specs = read_lists(folder, [(r[0], r[1], r[2]) for r in rows])
+            n_lists, specs = read_lists(folders, [(r[0], r[1], r[2]) for r in rows])
             return await import_specs(session, n_lists, specs)
     finally:
         await get_engine().dispose()
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 2:
-        uso = 'uso: python -m app.import_exercises "$VAULT_PATH/Exercicios_ALGELIN"'
+    if len(argv) < 2:
+        uso = 'uso: python -m app.import_exercises "$VAULT_PATH/Exercicios_ALGELIN" [outras pastas]'
         print(uso, file=sys.stderr)
         return 2
-    folder = Path(argv[1])
-    if not folder.is_dir():
-        print(f"pasta não encontrada: {folder}", file=sys.stderr)
-        return 2
+    folders = [Path(a) for a in argv[1:]]
+    for folder in folders:
+        if not folder.is_dir():
+            print(f"pasta não encontrada: {folder}", file=sys.stderr)
+            return 2
     try:
-        r = asyncio.run(_main(folder))
+        r = asyncio.run(_main(folders))
     except VaultListError as exc:
         print(f"importação recusada: {exc}", file=sys.stderr)
         return 1

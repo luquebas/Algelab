@@ -6,7 +6,7 @@ import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.import_exercises import import_specs, read_lists
+from app.import_exercises import import_specs, main, read_lists
 from app.models import Attempt, Concept, Exercise, ExerciseConcept, User
 from app.services.vault_lists import VaultListError
 
@@ -129,3 +129,33 @@ async def test_lista_invalida_nao_muda_nada(session: AsyncSession, vault: Path) 
 async def test_pasta_vazia(tmp_path: Path) -> None:
     with pytest.raises(VaultListError, match="nenhuma lista"):
         read_lists(tmp_path, [("x", "Aulas/x", 1)])
+
+
+def test_le_listas_de_varias_pastas(tmp_path: Path) -> None:
+    vault, repo = tmp_path / "vault", tmp_path / "repo"
+    vault.mkdir()
+    repo.mkdir()
+    (vault / FILE).write_text(LISTA_1, encoding="utf-8")
+    (repo / "Lista 7 (2019.1) - Determinantes.md").write_text(
+        FM + "**6)** Calcule $\\det(A^2B^{-1})$. %% conceito: matrizes %%\n", encoding="utf-8"
+    )
+    concepts = [
+        ("matrizes", "Aulas_ALGELIN/03 - Sistemas de Equações Lineares 3", 1),
+        ("rref", "Aulas_ALGELIN/03 - Sistemas de Equações Lineares 3", 2),
+        ("posto", "Aulas_ALGELIN/03 - Sistemas de Equações Lineares 3", 3),
+        ("solucao-parametrica", "Aulas_ALGELIN/03 - Sistemas de Equações Lineares 3", 4),
+    ]
+    n, specs = read_lists([vault, repo], concepts)
+    assert n == 2
+    assert [s.id for s in specs] == [
+        "lista1-2019-q2a",
+        "lista1-2019-q4a",
+        "lista1-2019-q9",
+        "lista7-2019-q6",
+    ]
+    assert specs[-1].concept_slug == "matrizes"
+
+
+def test_main_recusa_pasta_inexistente(tmp_path: Path) -> None:
+    assert main(["import_exercises"]) == 2
+    assert main(["import_exercises", str(tmp_path), str(tmp_path / "nao-existe")]) == 2
