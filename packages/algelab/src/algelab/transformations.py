@@ -213,7 +213,7 @@ def transformation_matrix(
         images = tuple(_columns(prod.matrix))
         stages.append(
             Stage(
-                f"Calcule as imagens {label}(v_j)",
+                f"Calcule as imagens {label}(vⱼ)",
                 f"Base de partida: ${vs}$. Como ${label}(x) = [{label}]\\,x$, as imagens são as "
                 f"colunas de $[{label}]\\,P$, onde $P$ tem os $v_j$ nas colunas. Cada passo "
                 "calcula uma entrada: linha de $[" + label + "]$ vezes coluna de $P$.",

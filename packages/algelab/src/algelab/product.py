@@ -27,12 +27,12 @@ def _factor(x: Fraction) -> str:
 
 
 def entry_note(a: Matrix, b: Matrix, i: int, j: int, left: str = "A", right: str = "B") -> str:
-    """``c21 = 2·1 + 5·1 = 7 (linha 2 de A · coluna 1 de B)``."""
-    terms = " + ".join(f"{_factor(a[i, k])}·{_factor(b[k, j])}" for k in range(a.ncols))
+    """``c21 = 2 × 1 + 5 × 1 = 7 (linha 2 de A vezes coluna 1 de B)``."""
+    terms = " + ".join(f"{_factor(a[i, k])} × {_factor(b[k, j])}" for k in range(a.ncols))
     value = sum((a[i, k] * b[k, j] for k in range(a.ncols)), Fraction(0))
     return (
         f"c{i + 1}{j + 1} = {terms} = {format_fraction(value)} "
-        f"(linha {i + 1} de {left} · coluna {j + 1} de {right})"
+        f"(linha {i + 1} de {left} vezes coluna {j + 1} de {right})"
     )
 
 

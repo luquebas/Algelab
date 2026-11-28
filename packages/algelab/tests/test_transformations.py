@@ -44,7 +44,7 @@ def test_produto_um_passo_por_entrada() -> None:
     r = multiply(s, t, left="[S]", right="[T]")
     assert r.matrix == M([[4, -2], [7, -3], [16, -2]])
     assert [st.entry for st in r.steps] == [(i, j) for i in range(3) for j in range(2)]
-    assert r.steps[3].note == "c22 = 2·1 + 5·(-1) = -3 (linha 2 de [S] · coluna 2 de [T])"
+    assert r.steps[3].note == "c22 = 2 × 1 + 5 × (-1) = -3 (linha 2 de [S] vezes coluna 2 de [T])"
     assert all(st.op == "product" and not st.is_row_op for st in r.steps)
 
 
@@ -102,7 +102,7 @@ def test_aula16_exemplo1_bases_quaisquer() -> None:
     assert r.images == (fr(5, -1, 2), fr(1, -3, -1))  # T(1, 2) e T(3, -1)
     assert r.matrix == M([[6, 4], [-3, -2], [2, -1]])
     assert [s.title for s in r.stages] == [
-        "Calcule as imagens T(v_j)",
+        "Calcule as imagens T(vⱼ)",
         "Coordenadas na base de chegada",
     ]
     assert {s.op for s in r.stages[0].steps} == {"product"}
