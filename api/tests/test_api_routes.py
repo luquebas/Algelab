@@ -233,3 +233,34 @@ async def test_attempt_errors_are_not_recorded(
     r = await client.post("/attempts", headers=headers, json=payload)
     assert r.status_code == status
     assert await session.scalar(select(Attempt)) is None
+
+
+# ---------- resolução ----------
+
+
+async def test_solution_requires_auth(client: AsyncClient, exercises: None) -> None:
+    assert (await client.get("/exercises/rref-1/resolucao")).status_code == 401
+
+
+async def test_solution_with_lab_link(
+    client: AsyncClient, register: RegisterFn, exercises: None
+) -> None:
+    headers = await register()
+    r = await client.get("/exercises/rref-1/resolucao", headers=headers)
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["exercise_id"] == "rref-1"
+    assert "Forma escalonada reduzida" in body["resolucao_md"]
+    assert body["lab"]["algoritmo"] == "rref"
+    # A entrada do link roda no laboratório.
+    lab = await client.post("/lab/rref", json=body["lab"]["input"])
+    assert lab.status_code == 200, lab.text
+
+
+@pytest.mark.parametrize(("exercise_id", "status"), [("aberta-1", 422), ("nao-existe", 404)])
+async def test_solution_unavailable(
+    client: AsyncClient, register: RegisterFn, exercises: None, exercise_id: str, status: int
+) -> None:
+    headers = await register()
+    r = await client.get(f"/exercises/{exercise_id}/resolucao", headers=headers)
+    assert r.status_code == status

@@ -68,6 +68,19 @@ class ExerciseOut(BaseModel):
     fonte: dict[str, Any] | None
 
 
+class LabLinkOut(BaseModel):
+    """Algoritmo do laboratório e o corpo de ``POST /lab/{algoritmo}`` que resolve o exercício."""
+
+    algoritmo: str
+    input: dict[str, Any]
+
+
+class SolutionOut(BaseModel):
+    exercise_id: str
+    resolucao_md: str  # gabarito em Markdown com LaTeX
+    lab: LabLinkOut | None  # None: não há algoritmo equivalente no laboratório
+
+
 class LabIn(BaseModel):
     """Entrada do laboratório; cada algoritmo usa só alguns campos (ver services/lab.py).
 
